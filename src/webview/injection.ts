@@ -158,6 +158,60 @@ const browserSource = String.raw`
     }
   }
 
+  function restoreDisplay(element) {
+    var originalDisplay = element.getAttribute('data-sociallite-original-display') || '';
+    var priority = element.getAttribute('data-sociallite-original-display-priority') || '';
+    if (originalDisplay) {
+      element.style.setProperty('display', originalDisplay, priority);
+    } else {
+      element.style.removeProperty('display');
+    }
+  }
+
+  function hideElement(element, ruleId, passTag) {
+    if (!element || element === document.body || element === document.documentElement) return;
+    if (element.closest && element.closest('#sociallite-debug-overlay')) return;
+
+    var alreadyHidden = element.hasAttribute('data-sociallite-hidden');
+    if (!alreadyHidden) {
+      var originalDisplay = element.style.display || '';
+      element.setAttribute('data-sociallite-original-display', originalDisplay);
+      element.setAttribute('data-sociallite-original-display-priority', element.style.getPropertyPriority('display'));
+      element.setAttribute('data-sociallite-hidden', ruleId);
+    } else if (element.getAttribute('data-sociallite-pass') !== passTag) {
+      element.setAttribute('data-sociallite-hidden', ruleId);
+    }
+    element.setAttribute('data-sociallite-pass', passTag);
+
+    if (state.debugOverlay) {
+      if (element.getAttribute('data-sociallite-debug-hidden') !== 'true') {
+        element.setAttribute('data-sociallite-debug-hidden', 'true');
+        restoreDisplay(element);
+      }
+    } else {
+      if (element.hasAttribute('data-sociallite-debug-hidden')) {
+        element.removeAttribute('data-sociallite-debug-hidden');
+      }
+      if (element.style.display !== 'none' || element.style.getPropertyPriority('display') !== 'important') {
+        element.style.setProperty('display', 'none', 'important');
+      }
+    }
+  }
+
+  function restoreStaleHidden(passTag) {
+    var elements = document.querySelectorAll('[data-sociallite-hidden]');
+    for (var index = 0; index < elements.length; index += 1) {
+      var element = elements[index];
+      if (element.getAttribute('data-sociallite-pass') === passTag) continue;
+      restoreDisplay(element);
+      element.removeAttribute('data-sociallite-hidden');
+      element.removeAttribute('data-sociallite-pass');
+      element.removeAttribute('data-sociallite-original-display');
+      element.removeAttribute('data-sociallite-original-display-priority');
+      element.removeAttribute('data-sociallite-debug-hidden');
+    }
+  }
+
 `;
 
 export function createInjectionSource(
