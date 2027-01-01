@@ -42,18 +42,118 @@ interface SettingRowProps {
   onChange: (value: boolean) => void;
 }
 
-export function SettingsSheet({ platform, dark, onClose }: SettingsSheetProps) {
+function SettingRow({ definition, value, dark, last, onChange }: SettingRowProps) {
   const palette = getPalette(dark);
   return (
-    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: palette.groupedBackground }]} edges={['top', 'bottom']}>
-        <View style={[styles.header, { borderBottomColor: palette.separator }]}>
-          <View style={styles.headerSpacer} />
-          <Text style={[styles.headerTitle, { color: palette.text }]}>{platform.name}</Text>
-          <Pressable accessibilityRole="button" onPress={onClose} style={styles.doneButton}>
-            <Text style={[styles.doneText, { color: colors.blue }]}>Done</Text>
-          </Pressable>
+    <View style={[styles.rowWrapper, { backgroundColor: palette.card }]}>
+      <View style={[styles.row, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.separator }]}>
+        <View style={styles.rowLabelGroup}>
+          <Text style={[styles.rowLabel, { color: palette.text }]}>{definition.label}</Text>
+          {definition.badge ? (
+            <View style={[styles.badge, { backgroundColor: palette.badgeBackground }]}>
+              <Text style={[styles.badgeText, { color: palette.secondaryText }]}>{definition.badge}</Text>
+            </View>
+          ) : null}
         </View>
+        <Pressable
+          accessibilityLabel={`${definition.label} information`}
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={() => Alert.alert(definition.label, definition.info)}
+          style={styles.infoButton}
+        >
+          <Ionicons name="information-circle-outline" size={21} color={colors.blue} />
+        </Pressable>
+        <Switch
+          accessibilityLabel={definition.label}
+          value={value}
+          onValueChange={onChange}
+          trackColor={{ false: palette.separator, true: colors.green }}
+          thumbColor="#FFFFFF"
+        />
+      </View>
+    </View>
+  );
+}
+
+function normalizeUsername(value: string): string {
+  return value.trim().replace(/^@+/, '').replace(/\/+$/, '').toLowerCase();
+}
+
+export function SettingsSheet({
+  platform,
+  values,
+  debugOverlay,
+  dark,
+  onClose,
+  onChange,
+  onToggleDebug,
+  onToggleDarkMode,
+}: SettingsSheetProps) {
+  const palette = getPalette(dark);
+  const [draftUsername, setDraftUsername] = useState('');
+  const blocking = platform.settings.filter((definition) => definition.section !== 'settings');
+  const additional = platform.settings.filter((definition) => definition.section === 'settings');
+  const favorites = stringArray(values, 'instagramFavorites');
+
+  const addFavorite = () => {
+    const username = normalizeUsername(draftUsername);
+    if (!username) return;
+    if (!favorites.includes(username)) {
+      onChange('instagramFavorites', [...favorites, username]);
+    }
+    setDraftUsername('');
+  };
+
+  const renderSection = (title: string, definitions: SettingDefinition[]) => {
+    if (definitions.length === 0) return null;
+    return (
+      <View style={styles.section} key={title}>
+        <Text style={[styles.sectionTitle, { color: palette.secondaryText }]}>{title}</Text>
+        <View style={[styles.group, { backgroundColor: palette.card }]}>
+          {definitions.map((definition, index) => (
+            <SettingRow
+              key={definition.key}
+              definition={definition}
+              value={isEnabled(values, definition.key)}
+              dark={dark}
+              last={index === definitions.length - 1}
+              onChange={(value) => onChange(definition.key, value)}
+            />
+          ))}
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <Modal
+      visible
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={onClose}
+    >
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: palette.groupedBackground }]} edges={['top', 'bottom']}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={[styles.header, { borderBottomColor: palette.separator }]}>
+            <View style={styles.headerSpacer} />
+            <Text style={[styles.headerTitle, { color: palette.text }]}>{platform.name}</Text>
+            <Pressable accessibilityRole="button" onPress={onClose} style={styles.doneButton}>
+              <Text style={[styles.doneText, { color: colors.blue }]}>Done</Text>
+            </Pressable>
+          </View>
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+          >
+            {renderSection('Blocking', blocking)}
+            {renderSection('SETTINGS', additional)}
+
+          </ScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>
   );
