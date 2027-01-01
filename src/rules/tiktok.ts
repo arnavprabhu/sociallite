@@ -30,6 +30,11 @@ export const tiktok: PlatformDefinition = {
       mode: 'default-tab',
       tabText: 'Following',
     },
+    {
+      id: 'tiktok-endless-scroll',
+      setting: 'blockEndlessScroll',
+      mode: 'infinite-scroll',
+    },
   ],
   routes: [
     { pattern: '^/for-you(?:/|$)', setting: 'hideForYou' },
