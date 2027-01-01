@@ -27,3 +27,38 @@ test('programmatic SPA navigation cannot push a blocked Reels route and does not
   dom.window.close();
 });
 
+test('history wrapper preserves the single-DM-reel exception and blocks a second reel', () => {
+  const dom = setup('https://www.instagram.com/direct/t/123/');
+  dom.window.history.pushState({}, '', '/reel/123/');
+  assert.equal(dom.window.location.pathname, '/reel/123/');
+
+  // Same reel query-param replaceState stays allowed
+  dom.window.history.replaceState({}, '', '/reel/123/?igsh=abc');
+  assert.equal(dom.window.location.pathname, '/reel/123/');
+
+  // Swiping/pushing to a different reel is blocked
+  dom.window.history.pushState({}, '', '/reel/999/');
+  assert.equal(dom.window.location.pathname, '/reel/123/');
+  dom.window.close();
+});
+
+test('history wrapper still blocks a plural Reels route from a DM', () => {
+  const dom = setup('https://www.instagram.com/direct/t/123/');
+  dom.window.history.pushState({}, '', '/reels/123/');
+  assert.equal(dom.window.location.pathname, '/direct/t/123/');
+  dom.window.close();
+});
+
+test('capturing click listener blocks clicks to blocked routes while allowing DM reel links', () => {
+  const dom = setup('https://www.instagram.com/direct/t/123/');
+  const reelsLink = dom.window.document.getElementById('reels-link')!;
+  const blockedEvent = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+  reelsLink.dispatchEvent(blockedEvent);
+  assert.equal(blockedEvent.defaultPrevented, true);
+
+  const dmReelLink = dom.window.document.getElementById('dm-reel-link')!;
+  const allowedEvent = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+  dmReelLink.dispatchEvent(allowedEvent);
+  assert.equal(allowedEvent.defaultPrevented, false);
+  dom.window.close();
+});
