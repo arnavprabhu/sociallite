@@ -404,12 +404,18 @@ test('X and TikTok default-tab rules click Following when not already selected',
   const xPlatform = getPlatform('x');
   const xDom = new JSDOM(`
     <html><body>
-      <nav>
-        <div id="for-you" role="tab" aria-selected="true">For you</div>
-        <div id="following" role="tab" aria-selected="false">Following</div>
+      <nav role="tablist">
+        <button id="for-you" role="tab" aria-selected="true"><span>For you</span><span>For you</span></button>
+        <button id="following" role="tab" aria-selected="false"><span>Following</span><span>Following</span></button>
+        <button id="nba" role="tab" aria-selected="false"><span>NBA</span><span>NBA</span></button>
       </nav>
-      <article id="ad-post"><span>Ad</span></article>
-      <article id="normal">Normal</article>
+      <ul>
+        <li id="trend-tech"><span>Technology · Trending</span><span>iPhone 18</span></li>
+        <li id="trend-us"><span>Trending in United States</span><span>News</span></li>
+        <li id="today-news"><span>Today's news</span><span>Headline</span></li>
+        <li id="ad-post"><article><span>Ad</span></article></li>
+        <li id="normal"><article>Normal</article></li>
+      </ul>
     </body></html>
   `, { url: xPlatform.url, runScripts: 'outside-only', pretendToBeVisual: true });
   let xClicked = false;
@@ -418,8 +424,11 @@ test('X and TikTok default-tab rules click Following when not already selected',
   xDom.window.eval(createInjectionSource(xPlatform, defaults(xPlatform), false));
   (xDom.window as any).__socialLiteApply();
   assert.equal(xClicked, true);
-  assert.equal(displayOf(xDom.window.document.getElementById('for-you')), 'none');
-  assert.equal(displayOf(xDom.window.document.getElementById('ad-post')), 'none');
+  for (const id of ['for-you', 'trend-tech', 'trend-us', 'today-news', 'ad-post']) {
+    assert.equal(displayOf(xDom.window.document.getElementById(id)), 'none', id);
+  }
+  assert.notEqual(displayOf(xDom.window.document.getElementById('following')), 'none');
+  assert.notEqual(displayOf(xDom.window.document.getElementById('nba')), 'none');
   assert.notEqual(displayOf(xDom.window.document.getElementById('normal')), 'none');
   xDom.window.close();
 

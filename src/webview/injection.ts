@@ -15,7 +15,8 @@ const browserSource = String.raw`
     lastPath: '',
     lastNotifiedUrl: '',
     allowedDmReelPath: null,
-    defaultTabClicked: false,
+    defaultTabAttempts: 0,
+    lastDefaultTabClickAt: 0,
     passId: 0
   };
 
@@ -281,7 +282,16 @@ const browserSource = String.raw`
     }
     try {
       var matched = element.closest(rule.container);
-      if (matched) return matched;
+      if (matched) {
+        if ((matched.tagName === 'ARTICLE' || matched.getAttribute('role') === 'article') &&
+            rule.container.indexOf('li') !== -1 && matched.parentElement) {
+          var enclosingLi = matched.parentElement.closest('li');
+          if (enclosingLi && !isForbiddenContainer(enclosingLi) && enclosingLi.querySelectorAll('article').length <= 1) {
+            return enclosingLi;
+          }
+        }
+        return matched;
+      }
     } catch (error) {
       // Fall through to post-card heuristic below.
     }
@@ -455,23 +465,57 @@ const browserSource = String.raw`
     }
   }
 
+  function matchesTabText(candidate, targetLower) {
+    if (!candidate || !targetLower) return false;
+    var full = String(candidate.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (full === targetLower || full === targetLower + targetLower) return true;
+    var vis = visibleTextOf(candidate).toLowerCase();
+    if (vis === targetLower || vis === targetLower + targetLower) return true;
+    var leaves = candidate.querySelectorAll('span, div');
+    for (var i = 0; i < leaves.length; i += 1) {
+      if (leaves[i].children.length === 0 && String(leaves[i].textContent || '').trim().toLowerCase() === targetLower) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function applyDefaultTab(rule) {
-    if (!enabled(rule.setting) || !scopeMatches(rule.scope) || state.defaultTabClicked) return;
+    if (!enabled(rule.setting) || !scopeMatches(rule.scope)) return;
+    if (state.defaultTabAttempts >= 8) return;
+    var targetLower = String(rule.tabText || '').toLowerCase();
     var candidates = document.querySelectorAll('a, button, [role="tab"]');
     var following = null;
     var selected = null;
     for (var index = 0; index < candidates.length; index += 1) {
       var candidate = candidates[index];
-      var text = String(candidate.textContent || '').trim().toLowerCase();
-      if (text !== String(rule.tabText || '').toLowerCase()) continue;
-      if (!following) following = candidate;
-      if (candidate.getAttribute('aria-selected') === 'true' || candidate.getAttribute('aria-current') === 'page') {
-        selected = candidate;
+      var isSelected = candidate.getAttribute('aria-selected') === 'true' || candidate.getAttribute('aria-current') === 'page';
+      if (isSelected) selected = candidate;
+      if (!following && matchesTabText(candidate, targetLower)) {
+        following = candidate;
       }
     }
-    if (following && selected !== following) {
-      state.defaultTabClicked = true;
-      following.click();
+    if (!following) return;
+    if (selected === following) {
+      state.defaultTabAttempts = 8;
+      return;
+    }
+    // Only auto-switch when no visible tab is selected or the selected tab is hidden (e.g. "For you").
+    var selectedIsVisibleOther =
+      selected &&
+      !selected.hasAttribute('data-sociallite-hidden') &&
+      !(selected.closest && selected.closest('[data-sociallite-hidden]'));
+    if (selectedIsVisibleOther) {
+      state.defaultTabAttempts = 8;
+      return;
+    }
+    var now = Date.now();
+    if (now - state.lastDefaultTabClickAt < 250) return;
+    state.lastDefaultTabClickAt = now;
+    state.defaultTabAttempts += 1;
+    try { following.click(); } catch (error) { /* ignore */ }
+    if (state.defaultTabAttempts < 8) {
+      setTimeout(schedule, 300);
     }
   }
 
@@ -730,7 +774,8 @@ const browserSource = String.raw`
       state.lastPath = path;
       state.feedEnded = false;
       state.feedEndMarker = null;
-      state.defaultTabClicked = false;
+      state.defaultTabAttempts = 0;
+      state.lastDefaultTabClickAt = 0;
       document.documentElement.removeAttribute('data-sociallite-feed-ended');
     }
 
@@ -743,10 +788,6 @@ const browserSource = String.raw`
     }
     var textEntries = collectTextNodes();
 
-    for (var index = 0; index < config.rules.length; index += 1) {
-      var rule = config.rules[index];
-      if (rule.mode === 'default-tab') applyDefaultTab(rule);
-    }
     for (var regularIndex = 0; regularIndex < config.rules.length; regularIndex += 1) {
       var regularRule = config.rules[regularIndex];
       if (!regularRule.mode || regularRule.mode === 'hide' || regularRule.mode === 'hide-feed') {
@@ -754,6 +795,10 @@ const browserSource = String.raw`
       } else if (regularRule.mode === 'ad-detect') {
         applyAdDetect(regularRule, passTag);
       }
+    }
+    for (var index = 0; index < config.rules.length; index += 1) {
+      var rule = config.rules[index];
+      if (rule.mode === 'default-tab') applyDefaultTab(rule);
     }
     for (var favoriteIndex = 0; favoriteIndex < config.rules.length; favoriteIndex += 1) {
       var favoriteRule = config.rules[favoriteIndex];
@@ -908,7 +953,8 @@ const browserSource = String.raw`
     if (!message || message.type !== 'sociallite:settings') return;
     state.settings = message.settings || state.settings;
     state.debugOverlay = !!message.debugOverlay;
-    state.defaultTabClicked = false;
+    state.defaultTabAttempts = 0;
+    state.lastDefaultTabClickAt = 0;
     applyRules();
   }
 
@@ -1093,7 +1139,8 @@ const browserSource = String.raw`
   window.__socialLiteUpdate = function (settings, debugOverlay) {
     state.settings = settings || state.settings;
     state.debugOverlay = !!debugOverlay;
-    state.defaultTabClicked = false;
+    state.defaultTabAttempts = 0;
+    state.lastDefaultTabClickAt = 0;
     applyRules();
   };
 

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
+  Alert,
   BackHandler,
   type NativeSyntheticEvent,
   Platform,
@@ -140,6 +141,31 @@ export function FilteredWebView({
     navStateRef.current = decision.nextState;
   }, [platform]);
 
+  const handleOpenWindow = useCallback((event: NativeSyntheticEvent<{ targetUrl: string }>) => {
+    const targetUrl = event.nativeEvent.targetUrl;
+    if (!targetUrl) return;
+    if (/accounts\.google\.com|ux_mode=popup|appleid\.apple\.com\/auth\//i.test(targetUrl)) {
+      Alert.alert(
+        'Use Email or Username Sign-In',
+        `Popup sign-in (like Continue with Google) requires a browser popup window that embedded WebViews don't support. Sign in with your email/username and password on ${platform.name} instead.`,
+      );
+      return;
+    }
+    const decision = evaluateNavigation(
+      platform,
+      targetUrl,
+      navStateRef.current,
+      settingsRef.current,
+      false,
+    );
+    if (!decision.blocked) {
+      navStateRef.current = decision.nextState;
+      webviewRef.current?.injectJavaScript(
+        `window.location.assign(${JSON.stringify(targetUrl)}); true;`,
+      );
+    }
+  }, [platform]);
+
   const handleMessage = useCallback((event: WebViewMessageEvent) => {
     try {
       const message = JSON.parse(event.nativeEvent.data) as Partial<WebViewRouteMessage>;
@@ -227,10 +253,12 @@ export function FilteredWebView({
         setSupportMultipleWindows={false}
         allowsInlineMediaPlayback
         injectedJavaScriptBeforeContentLoaded={injection}
+        javaScriptCanOpenWindowsAutomatically
         webviewDebuggingEnabled={__DEV__}
         onLoad={handleLoad}
         onMessage={handleMessage}
         onNavigationStateChange={handleNavigationStateChange}
+        onOpenWindow={Platform.OS === 'android' ? handleOpenWindow : undefined}
         onShouldStartLoadWithRequest={handleShouldStartLoad}
       />
     </View>
