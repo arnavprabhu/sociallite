@@ -133,6 +133,31 @@ const browserSource = String.raw`
     return false;
   }
 
+  function collectTextNodes() {
+    if (!document.body) return [];
+    var walker = document.createTreeWalker(document.body, 4, null);
+    var result = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || !parent.closest) continue;
+      if (parent.closest('script, style, #sociallite-debug-overlay, [data-sociallite-debug-overlay]')) continue;
+      var text = String(node.nodeValue || '').trim();
+      if (!text) continue;
+      result.push({ node: node, parent: parent, text: text });
+    }
+    return result;
+  }
+
+  function targetFor(element, rule) {
+    if (!element || !rule.container || !element.closest) return element;
+    try {
+      return element.closest(rule.container) || element;
+    } catch (error) {
+      return element;
+    }
+  }
+
 `;
 
 export function createInjectionSource(
