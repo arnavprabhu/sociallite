@@ -448,7 +448,7 @@ test('X and LinkedIn rules have fixture coverage', () => {
     },
     {
       platform: getPlatform('linkedin'),
-      html: `<html><body><div id="try-app-banner"><span>Get the full LinkedIn experience on the app</span><a href="https://www.linkedin.com/download">Try the App</a></div><div id="promoted" role="listitem"><div><span>Arcadius Health</span><span>Promoted</span></div><div><p>Ad body</p></div></div><div id="suggested" role="listitem"><span>Suggested for you</span></div><section id="people"><h3>People you may know from UT Dallas</h3></section><div id="normal" role="listitem">Normal post</div></body></html>`,
+      html: `<html><body><div id="try-app-banner"><span>Get the full LinkedIn experience on the app</span><a href="https://www.linkedin.com/download">Try the App</a></div><div id="promoted" role="listitem"><div><span>Example Health</span><span>Promoted</span></div><div><p>Ad body</p></div></div><div id="suggested" role="listitem"><span>Suggested for you</span></div><section id="people"><h3>People you may know from Acme University</h3></section><div id="normal" role="listitem">Normal post</div></body></html>`,
       hidden: ['try-app-banner', 'promoted', 'suggested', 'people'],
       visible: ['normal'],
     },

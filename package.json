@@ -1,14 +1,41 @@
 {
   "name": "sociallite",
   "version": "1.0.0",
+  "description": "Minimalist, distraction-free mobile browser for Instagram, YouTube, X, and LinkedIn",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/arnavprabhu/sociallite#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arnavprabhu/sociallite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arnavprabhu/sociallite/issues"
+  },
+  "keywords": [
+    "expo",
+    "react-native",
+    "ios",
+    "android",
+    "digital-wellbeing",
+    "distraction-free",
+    "instagram",
+    "youtube",
+    "x",
+    "linkedin",
+    "webview"
+  ],
   "main": "index.js",
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
     "android": "expo run:android",
+    "setup": "node scripts/setup.mjs",
+    "check": "node scripts/setup.mjs --check",
+    "doctor": "expo-doctor",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
+    "verify": "npm run typecheck && npm test",
     "postinstall": "node scripts/patch-webview-popups.js"
   },
   "dependencies": {

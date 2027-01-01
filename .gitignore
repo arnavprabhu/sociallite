@@ -3,5 +3,12 @@ node_modules/
 dist/
 ios/
 android/
+coverage/
+.env
+.env.local
+.env.*.local
+*.ipa
+*.apk
+*.aab
 *.log
 .DS_Store

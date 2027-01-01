@@ -8,10 +8,10 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.arnavprabhu.sociallite"
+      "bundleIdentifier": "com.yourname.sociallite"
     },
     "android": {
-      "package": "com.arnavprabhu.sociallite",
+      "package": "com.yourname.sociallite",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#0D1119"
