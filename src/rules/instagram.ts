@@ -60,6 +60,19 @@ export const instagram: PlatformDefinition = {
       has: 'a[href*="/reels/"], a[href*="/reel/"], [aria-label*="Reel" i]',
       scope: 'home',
     },
+    {
+      id: 'instagram-explore-navigation',
+      setting: 'blockPostSearch',
+      selectors: ['a[href="/explore"]', 'a[href="/explore/"]', '[aria-label="Explore" i]'],
+      container: navigationContainer,
+    },
+    {
+      id: 'instagram-explore-post-results',
+      setting: 'blockPostSearch',
+      selectors: ['a[href*="/p/"]', 'a[href*="/reel/"]', 'a[href*="/reels/"]'],
+      container: postContainer,
+      scope: 'explore',
+    },
   ],
   routes: [],
 };
