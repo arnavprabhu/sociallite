@@ -580,6 +580,75 @@ const browserSource = String.raw`
     if (nearBottom) event.stopImmediatePropagation();
   }, true);
 
+  // Suppress intersection-driven infinite loading only for elements at/after
+  // the feed-end marker (preserving lazy-loaded media above the marker), or at
+  // the final loading sentinel when endless scroll is blocked.
+  var NativeIntersectionObserver = window.IntersectionObserver;
+  if (NativeIntersectionObserver && !window.__socialLiteNativeIntersectionObserver) {
+    window.__socialLiteNativeIntersectionObserver = NativeIntersectionObserver;
+    window.IntersectionObserver = function (callback, options) {
+      return new NativeIntersectionObserver(function (entries, observer) {
+        if (isHome() && state.feedEnded) {
+          var allowed = [];
+          for (var i = 0; i < entries.length; i += 1) {
+            var entry = entries[i];
+            if (isAfterFeedEnd(entry.target) || isInfiniteTarget(entry.target)) continue;
+            allowed.push(entry);
+          }
+          if (allowed.length === 0) return;
+          callback(allowed, observer);
+          return;
+        }
+        if (isHome() && enabled('blockEndlessScroll')) {
+          var filtered = [];
+          var passTag = String(state.passId || 1);
+          for (var index = 0; index < entries.length; index += 1) {
+            if (entries[index].isIntersecting && isInfiniteTarget(entries[index].target)) {
+              hideElement(entries[index].target, 'infinite-scroll-sentinel', passTag);
+              continue;
+            }
+            filtered.push(entries[index]);
+          }
+          if (filtered.length === 0) return;
+          callback(filtered, observer);
+          return;
+        }
+        callback(entries, observer);
+      }, options);
+    };
+    window.IntersectionObserver.prototype = NativeIntersectionObserver.prototype;
+  }
+
+  function wrapHistory(method) {
+    var original = window.history[method];
+    if (typeof original !== 'function' || original.__socialLiteWrapped) return;
+    var wrapped = function () {
+      var previousUrl = window.location.href;
+      var candidate = arguments.length >= 3 && arguments[2] != null ? String(arguments[2]) : null;
+      if (candidate !== null) {
+        var resolved = parseUrl(candidate, previousUrl);
+        if (resolved && isBlockedUrl(resolved.href, previousUrl)) {
+          return undefined;
+        }
+      }
+      var result = original.apply(this, arguments);
+      updateDmReelAuthorization(window.location.href, previousUrl);
+      notifyRoute();
+      schedule();
+      return result;
+    };
+    wrapped.__socialLiteWrapped = true;
+    window.history[method] = wrapped;
+  }
+  wrapHistory('pushState');
+  wrapHistory('replaceState');
+  window.addEventListener('popstate', function () {
+    updateDmReelAuthorization(window.location.href, state.lastNotifiedUrl || window.location.href);
+    notifyRoute();
+    schedule();
+  });
+  window.addEventListener('hashchange', function () { notifyRoute(); schedule(); });
+
 `;
 
 export function createInjectionSource(
