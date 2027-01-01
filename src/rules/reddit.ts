@@ -52,6 +52,13 @@ export const reddit: PlatformDefinition = {
       container: 'shreddit-post, article, [role="article"], li',
       scope: 'home',
     },
+    {
+      id: 'reddit-promoted',
+      setting: 'blockPromoted',
+      selectors: ['shreddit-ad-post', '[data-testid="promoted"]', 'a[href*="/ads/"]'],
+      textPatterns: ['^Promoted$', '^Sponsored$'],
+      container: 'shreddit-ad-post, shreddit-post, article, [role="article"], li',
+    },
   ],
   routes: [
     { pattern: '^/popular(?:/|$)', setting: 'hidePopularAll' },
