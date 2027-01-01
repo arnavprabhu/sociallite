@@ -100,3 +100,27 @@ test('DM reel exception survives onShouldStartLoad, onLoadingStart, and onLoadin
   assert.equal(decision.blocked, true);
 });
 
+test('custom native-app schemes are blocked while web schemes remain allowed', () => {
+  const platform = getPlatform('instagram');
+  const settings = createDefaultAppSettings().platforms.instagram;
+  for (const blocked of ['instagram://reels', 'tiktok://feed', 'intent://open', 'itms-apps://apps.apple.com/app/123']) {
+    assert.equal(isBlockedScheme(blocked), true, blocked);
+    assert.equal(shouldBlockNavigation(platform, blocked, platform.url, settings), true, blocked);
+  }
+  for (const allowed of ['about:blank', 'https://www.instagram.com/', 'https://accounts.google.com/']) {
+    assert.equal(isBlockedScheme(allowed), false, allowed);
+  }
+});
+
+test('web.snapchat.com routes are matched under snapchat rules', () => {
+  const platform = getPlatform('snapchat');
+  const settings = createDefaultAppSettings().platforms.snapchat;
+  assert.equal(
+    shouldBlockNavigation(platform, 'https://web.snapchat.com/spotlight/', 'https://web.snapchat.com/', settings),
+    true,
+  );
+  assert.equal(
+    shouldBlockNavigation(platform, 'https://web.snapchat.com/chat/', 'https://web.snapchat.com/', settings),
+    false,
+  );
+});
