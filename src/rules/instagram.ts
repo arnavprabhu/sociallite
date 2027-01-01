@@ -109,6 +109,19 @@ export const instagram: PlatformDefinition = {
       textPatterns: ['^Sponsored$', '^Sponsored ·', '^Paid partnership$'],
       container: postContainer,
     },
+    {
+      id: 'instagram-suggested-posts',
+      setting: 'blockSuggestedPosts',
+      textPatterns: ['^Suggested for you$', '^Suggested$', '^Because you follow', '^Recommended for you$', '^People you may know$'],
+      container: 'article, li, [role="listitem"], section',
+    },
+    {
+      id: 'instagram-story-ads',
+      setting: 'blockStoryAds',
+      selectors: ['a[href*="/stories/"][data-ad="true"]', '[aria-label*="Sponsored story" i]'],
+      textPatterns: ['^Sponsored story$', '^Story ad$'],
+      container: 'li, [role="listitem"], article',
+    },
   ],
   routes: [],
 };
