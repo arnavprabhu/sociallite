@@ -143,3 +143,60 @@ test('Instagram Explore search removes post cards while retaining account result
   dom.window.close();
 });
 
+test('Instagram end-feed hides posts inside nested React wrappers and preserves above-marker IntersectionObserver', () => {
+  const platform = getPlatform('instagram');
+  const dom = new JSDOM(`
+    <html><body><main>
+      <div class="react-shell">
+        <div class="feed-list">
+          <article id="friend-post"><a href="/friend/">Friend</a><span>Hello</span></article>
+          <div id="caught-up-wrap"><span>You’re all caught up</span></div>
+          <article id="nested-after-1"><a href="/other/">Suggested 1</a></article>
+          <article id="nested-after-2"><a href="/other2/">Suggested 2</a></article>
+        </div>
+        <div id="later-section"><span>More content</span></div>
+      </div>
+    </main></body></html>
+  `, {
+    url: platform.url,
+    runScripts: 'outside-only',
+    pretendToBeVisual: true,
+  });
+
+  const observers: Array<{ cb: (entries: any[], obs: any) => void }> = [];
+  (dom.window as any).IntersectionObserver = class FakeIntersectionObserver {
+    cb: (entries: any[], obs: any) => void;
+    constructor(cb: (entries: any[], obs: any) => void) {
+      this.cb = cb;
+      observers.push({ cb });
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  (dom.window as any).ReactNativeWebView = { postMessage: () => undefined };
+
+  dom.window.eval(createInjectionSource(platform, defaults(platform), false));
+  (dom.window as any).__socialLiteApply();
+
+  const document = dom.window.document;
+  assert.notEqual(displayOf(document.getElementById('friend-post')), 'none');
+  assert.equal(displayOf(document.getElementById('nested-after-1')), 'none');
+  assert.equal(displayOf(document.getElementById('nested-after-2')), 'none');
+  assert.equal(displayOf(document.getElementById('later-section')), 'none');
+
+  // Verify IntersectionObserver still delivers callbacks for elements above the marker
+  // while suppressing elements below the marker.
+  const delivered: string[] = [];
+  new (dom.window as any).IntersectionObserver((entries: any[]) => {
+    for (const entry of entries) delivered.push(entry.target.id);
+  });
+  const registered = observers[observers.length - 1]!;
+  registered.cb([
+    { target: document.getElementById('friend-post'), isIntersecting: true },
+    { target: document.getElementById('nested-after-1'), isIntersecting: true },
+  ], registered);
+  assert.deepEqual(delivered, ['friend-post']);
+  dom.window.close();
+});
+
