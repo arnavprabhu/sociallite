@@ -1,0 +1,30 @@
+import type { PlatformDefinition } from '../types';
+
+export const linkedin: PlatformDefinition = {
+  id: 'linkedin',
+  name: 'LinkedIn',
+  url: 'https://www.linkedin.com/feed/',
+  origin: 'https://www.linkedin.com',
+  userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+  accent: '#0A66C2',
+  defaultSettings: {
+    blockPromoted: true,
+    blockSuggestedPosts: true,
+    hidePeopleYouMayKnow: true,
+  },
+  settings: [
+    { key: 'blockPromoted', label: 'Block promoted posts', info: 'Hides posts explicitly marked Promoted.', section: 'blocking' },
+    { key: 'blockSuggestedPosts', label: 'Block suggested posts', info: 'Hides suggested and recommended posts.', section: 'blocking' },
+    { key: 'hidePeopleYouMayKnow', label: 'Hide People you may know', info: 'Hides connection recommendation modules.', section: 'blocking' },
+  ],
+  rules: [
+    {
+      id: 'linkedin-promoted',
+      setting: 'blockPromoted',
+      selectors: ['[data-test-id="promoted"]', 'a[href*="/ads/"]'],
+      textPatterns: ['^Promoted$', '^Sponsored$'],
+      container: 'article, [role="article"], li, div[data-test-id]',
+    },
+  ],
+  routes: [],
+};
