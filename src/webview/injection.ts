@@ -228,6 +228,26 @@ const browserSource = String.raw`
     }
   }
 
+  function applyDefaultTab(rule) {
+    if (!enabled(rule.setting) || !scopeMatches(rule.scope) || state.defaultTabClicked) return;
+    var candidates = document.querySelectorAll('a, button, [role="tab"]');
+    var following = null;
+    var selected = null;
+    for (var index = 0; index < candidates.length; index += 1) {
+      var candidate = candidates[index];
+      var text = String(candidate.textContent || '').trim().toLowerCase();
+      if (text !== String(rule.tabText || '').toLowerCase()) continue;
+      if (!following) following = candidate;
+      if (candidate.getAttribute('aria-selected') === 'true' || candidate.getAttribute('aria-current') === 'page') {
+        selected = candidate;
+      }
+    }
+    if (following && selected !== following) {
+      state.defaultTabClicked = true;
+      following.click();
+    }
+  }
+
 `;
 
 export function createInjectionSource(
