@@ -60,3 +60,43 @@ test('turning off a route setting re-enables navigation', () => {
   assert.equal(shouldBlockNavigation(platform, 'https://m.facebook.com/reels/', platform.url, settings), false);
 });
 
+test('DM reel exception survives onShouldStartLoad, onLoadingStart, and onLoadingFinish without self-blocking', () => {
+  const platform = getPlatform('instagram');
+  const settings = createDefaultAppSettings().platforms.instagram;
+  let state = createNavigationGuardState('https://www.instagram.com/direct/t/123/');
+
+  // 1. onShouldStartLoadWithRequest (commitUrl = false)
+  let decision = evaluateNavigation(platform, 'https://www.instagram.com/reel/abc123/', state, settings, false);
+  assert.equal(decision.blocked, false);
+  state = decision.nextState;
+  assert.equal(state.allowedDmReelPath, '/reel/abc123');
+
+  // 2. onNavigationStateChange (onLoadingStart, commitUrl = true)
+  decision = evaluateNavigation(platform, 'https://www.instagram.com/reel/abc123/', state, settings, true);
+  assert.equal(decision.blocked, false);
+  state = decision.nextState;
+
+  // 3. onNavigationStateChange (onLoadingFinish, commitUrl = true) with query redirect
+  decision = evaluateNavigation(platform, 'https://www.instagram.com/reel/abc123/?igsh=xyz', state, settings, true);
+  assert.equal(decision.blocked, false);
+  state = decision.nextState;
+
+  // 4. Attempting to swipe/navigate to a DIFFERENT reel is blocked
+  decision = evaluateNavigation(platform, 'https://www.instagram.com/reel/other999/', state, settings, false);
+  assert.equal(decision.blocked, true);
+
+  // 5. Plural /reels/ is always blocked
+  decision = evaluateNavigation(platform, 'https://www.instagram.com/reels/abc123/', state, settings, false);
+  assert.equal(decision.blocked, true);
+
+  // 6. Navigating back to home clears the exemption
+  decision = evaluateNavigation(platform, 'https://www.instagram.com/', state, settings, true);
+  assert.equal(decision.blocked, false);
+  state = decision.nextState;
+  assert.equal(state.allowedDmReelPath, null);
+
+  // 7. Re-opening the same reel from home is now blocked
+  decision = evaluateNavigation(platform, 'https://www.instagram.com/reel/abc123/', state, settings, false);
+  assert.equal(decision.blocked, true);
+});
+
