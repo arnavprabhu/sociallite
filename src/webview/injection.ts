@@ -52,6 +52,87 @@ const browserSource = String.raw`
     return true;
   }
 
+  function parseUrl(value, base) {
+    try {
+      return new URL(value, base || window.location.href);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function normalizedHost(hostname) {
+    return String(hostname || '').toLowerCase().replace(/^(www\.|m\.|mobile\.|web\.)/, '');
+  }
+
+  function sameSite(url) {
+    return normalizedHost(url.hostname) === normalizedHost(config.platformOrigin);
+  }
+
+  function isBlockedUrl(targetUrl, currentUrl) {
+    var target = parseUrl(targetUrl, currentUrl || window.location.href);
+    if (!target || (target.protocol !== 'https:' && target.protocol !== 'http:')) return false;
+    if (!sameSite(target)) return false;
+    var current = parseUrl(currentUrl || window.location.href);
+    var currentPath = current ? current.pathname : pathNow();
+    var normalizedTarget = normalizePathname(target.pathname);
+
+    for (var index = 0; index < config.routes.length; index += 1) {
+      var rule = config.routes[index];
+      if (!enabled(rule.setting)) continue;
+      var regex;
+      try {
+        regex = new RegExp(rule.pattern);
+      } catch (error) {
+        continue;
+      }
+      if (!regex.test(target.pathname)) continue;
+      if (rule.allowDmReel && /^\/reel(?:\/|$)/.test(target.pathname)) {
+        var fromDm = /^\/direct(?:\/|$)/.test(currentPath);
+        var sameAuthorizedReel =
+          state.allowedDmReelPath !== null &&
+          normalizedTarget === normalizePathname(state.allowedDmReelPath);
+        if (fromDm || sameAuthorizedReel) {
+          continue;
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function updateDmReelAuthorization(targetUrl, previousUrl) {
+    var target = parseUrl(targetUrl, previousUrl || window.location.href);
+    var previous = parseUrl(previousUrl || window.location.href);
+    if (!target || !sameSite(target)) {
+      state.allowedDmReelPath = null;
+      return;
+    }
+    var targetPath = target.pathname;
+    var normalizedTarget = normalizePathname(targetPath);
+    var previousPath = previous ? previous.pathname : pathNow();
+    if (/^\/reel(?:\/|$)/.test(targetPath)) {
+      if (/^\/direct(?:\/|$)/.test(previousPath) ||
+          (state.allowedDmReelPath !== null &&
+            normalizedTarget === normalizePathname(state.allowedDmReelPath))) {
+        state.allowedDmReelPath = normalizedTarget;
+      }
+    } else {
+      state.allowedDmReelPath = null;
+    }
+  }
+
+  function matchesAny(text, patterns) {
+    if (!patterns) return false;
+    for (var index = 0; index < patterns.length; index += 1) {
+      try {
+        if (new RegExp(patterns[index], 'i').test(text)) return true;
+      } catch (error) {
+        // A bad rule should not prevent the rest of the page from working.
+      }
+    }
+    return false;
+  }
+
 `;
 
 export function createInjectionSource(
