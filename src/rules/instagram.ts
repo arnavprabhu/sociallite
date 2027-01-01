@@ -94,6 +94,14 @@ export const instagram: PlatformDefinition = {
       scope: 'home',
       mode: 'favorites-only',
     },
+    {
+      id: 'instagram-single-video-posts',
+      setting: 'hideSingleVideoPosts',
+      selectors: ['article'],
+      has: 'video',
+      notHas: 'button[aria-label="Next"], [aria-label*="Carousel" i], a[href*="/reels/"], a[href*="/reel/"]',
+      scope: 'home',
+    },
   ],
   routes: [],
 };
