@@ -523,6 +523,25 @@ const browserSource = String.raw`
     notifyRoute();
   }
 
+  function receiveMessage(event) {
+    if (typeof event.data !== 'string') return;
+    var message;
+    try {
+      message = JSON.parse(event.data);
+    } catch (error) {
+      return;
+    }
+    if (!message || message.type !== 'sociallite:settings') return;
+    state.settings = message.settings || state.settings;
+    state.debugOverlay = !!message.debugOverlay;
+    state.defaultTabClicked = false;
+    applyRules();
+  }
+
+  // Native postMessage is dispatched on window on iOS and document on Android.
+  window.addEventListener('message', receiveMessage);
+  document.addEventListener('message', receiveMessage);
+
 `;
 
 export function createInjectionSource(
