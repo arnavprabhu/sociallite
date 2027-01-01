@@ -287,6 +287,56 @@ const browserSource = String.raw`
     }
   }
 
+  function normalizeUsername(value) {
+    return String(value || '').trim().replace(/^@+/, '').replace(/\/+$/, '').toLowerCase();
+  }
+
+  function postUsername(post, accountSelector) {
+    var links;
+    try {
+      links = post.querySelectorAll(accountSelector || 'a[href]');
+    } catch (error) {
+      return null;
+    }
+    var reserved = {
+      p: true, reel: true, reels: true, explore: true, search: true,
+      direct: true, stories: true, story: true, saved: true,
+      notifications: true, profile: true, accounts: true, login: true,
+      auth: true, settings: true, about: true, privacy: true, terms: true,
+      download: true, app: true, api: true, graphql: true, tags: true,
+      hashtag: true, challenges: true
+    };
+    for (var index = 0; index < links.length; index += 1) {
+      var raw = links[index].getAttribute('href');
+      if (!raw || /^(javascript|mailto|tel):/i.test(raw)) continue;
+      var url = parseUrl(raw);
+      if (!url || !sameSite(url)) continue;
+      var pieces = url.pathname.split('/');
+      var username = normalizeUsername(pieces[1]);
+      if (!username || reserved[username]) continue;
+      return username;
+    }
+    return null;
+  }
+
+  function applyFavorites(rule, passTag) {
+    if (!enabled(rule.setting) || !scopeMatches(rule.scope)) return;
+    var favorites = arrayValue(rule.listKey).map(normalizeUsername);
+    var posts;
+    try {
+      posts = document.querySelectorAll((rule.selectors && rule.selectors[0]) || 'article');
+    } catch (error) {
+      return;
+    }
+    for (var index = 0; index < posts.length; index += 1) {
+      var post = posts[index];
+      var username = postUsername(post, rule.accountSelector);
+      if (!username || favorites.indexOf(username) === -1) {
+        hideElement(post, rule.id, passTag);
+      }
+    }
+  }
+
 `;
 
 export function createInjectionSource(
