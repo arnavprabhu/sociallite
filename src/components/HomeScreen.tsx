@@ -83,6 +83,19 @@ export function HomeScreen({
             </Text>
           </View>
           <View style={styles.headerActions}>
+            <Pressable
+              accessibilityLabel={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              accessibilityRole="button"
+              onPress={() => onToggleDarkMode(!dark)}
+              style={[styles.themeButton, { backgroundColor: palette.card, borderColor: palette.separator }]}
+              hitSlop={6}
+            >
+              <Ionicons
+                name={dark ? 'moon' : 'sunny-outline'}
+                size={16}
+                color={palette.text}
+              />
+            </Pressable>
             <View style={styles.debugControl}>
               <Text style={[styles.debugLabel, { color: palette.text }]}>Debug</Text>
               <Switch
