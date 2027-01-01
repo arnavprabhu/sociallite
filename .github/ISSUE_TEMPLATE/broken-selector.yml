@@ -1,0 +1,71 @@
+name: Broken Selector / Leaked Distraction
+description: Report a broken site filter, leaked ad/recommendation, or unintended hidden element caused by a platform DOM change.
+title: "[Selector]: "
+labels: ["selectors", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mobile web platforms change their DOM frequently. Sharing the route, active toggles, and Debug overlay output helps us reproduce and add a JSDOM regression fixture quickly.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Instagram
+        - YouTube
+        - X
+        - LinkedIn
+    validations:
+      required: true
+  - type: input
+    id: toggles
+    attributes:
+      label: Affected toggle(s)
+      description: List the exact toggle names from the platform settings sheet that are enabled.
+      placeholder: e.g., Block Ads, Block Suggested Posts, Hide Home Recommendations
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Mobile web URL / route
+      description: Paste the page path or URL where the issue occurs (strip any private query params or usernames if needed).
+      placeholder: e.g., https://www.instagram.com/ or https://m.youtube.com/watch?v=...
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What leaked through or broke?
+      description: Describe the distraction that is still visible, or the legitimate UI element that was accidentally hidden.
+    validations:
+      required: true
+  - type: textarea
+    id: debug_overlay
+    attributes:
+      label: Debug overlay findings
+      description: Enable Debug Overlay in SocialLite settings and share what rule counts, route, or match info appear on the affected screen (or note if unavailable).
+      placeholder: e.g., Route "/", instagram-ads matched 0, sponsored card visible with label "Sponsored · Paid partnership"
+  - type: input
+    id: os_version
+    attributes:
+      label: iOS / Android OS version
+      placeholder: e.g., iOS 18.3 on iPhone 15 Pro, or Android 15 on Pixel 8
+    validations:
+      required: true
+  - type: dropdown
+    id: build_type
+    attributes:
+      label: Build type
+      options:
+        - Standalone Release
+        - Dev Build
+        - Expo Go
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or DOM snippet
+      description: Attach screenshots (blurring any personal info) or relevant HTML/aria-label snippets inspected via Safari Web Inspector / Chrome DevTools.

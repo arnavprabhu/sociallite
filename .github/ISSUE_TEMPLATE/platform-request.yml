@@ -1,0 +1,50 @@
+name: Platform or Filter Request
+description: Propose a new mobile web platform or a new distraction-blocking toggle for an existing platform.
+title: "[Proposal]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        SocialLite focuses on high-signal mobile web wrappers with minimal dependencies and zero backend services. Tell us what you want to calm down and what must stay usable.
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Proposal type
+      options:
+        - New filter / toggle for an existing platform
+        - New platform
+    validations:
+      required: true
+  - type: input
+    id: mobile_url
+    attributes:
+      label: Mobile web URL
+      description: The exact mobile web URL (must work reasonably well in mobile Safari / Chrome without requiring a native app).
+      placeholder: e.g., https://www.reddit.com/ or https://www.instagram.com/
+    validations:
+      required: true
+  - type: textarea
+    id: hide_distractions
+    attributes:
+      label: What distractions should be hidden or blocked?
+      description: List specific feeds, tabs, routes, shelves, banners, or algorithmic recommendations you want removed.
+    validations:
+      required: true
+  - type: textarea
+    id: keep_working
+    attributes:
+      label: What must stay working?
+      description: List the intentional workflows that must remain intact (e.g., DMs, search, subscriptions, posting, notifications).
+    validations:
+      required: true
+  - type: dropdown
+    id: willingness_to_pr
+    attributes:
+      label: Are you willing to open a PR for this?
+      options:
+        - Yes — I can implement the rules and JSDOM tests
+        - Maybe — I can help test selectors on my device
+        - No — proposing the idea for maintainers/community
+    validations:
+      required: true

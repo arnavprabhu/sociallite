@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Tests & Expo Doctor
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify iOS WebView OAuth popup patch
+        run: |
+          TARGET="node_modules/react-native-webview/apple/RNCWebViewImpl.m"
+          test -f "$TARGET"
+          grep -q "sociallitePopupWebView" "$TARGET"
+          echo "Verified sociallitePopupWebView patch in $TARGET"
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit & JSDOM rule tests
+        run: npm test
+
+      - name: Run Expo Doctor
+        run: npx expo-doctor

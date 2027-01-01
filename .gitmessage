@@ -1,0 +1,37 @@
+# <type>(<scope>): <short summary in imperative mood, <= 72 chars>
+#
+# Why:
+#   Explain the problem, user impact, or DOM/platform change motivating this commit.
+#
+# What changed:
+#   Summarize the key code, rule, config, or doc changes.
+#
+# Verification:
+#   - npm run typecheck
+#   - npm test
+#   - npx expo-doctor
+#   - Tested live on: <iOS simulator / physical iPhone / Android / JSDOM only>
+#
+# --- Conventional Commits Reference (lines starting with '#' are ignored) ---
+#
+# Types:
+#   feat     New user-facing feature, platform, or filter toggle
+#   fix      Bug fix in app UI, WebView, navigation guard, or script
+#   rules    Selector, text pattern, or route rule update for a platform
+#   docs     Documentation updates (README, docs/*, CONTRIBUTING, etc.)
+#   chore    Maintenance, dependency bumps, repo hygiene
+#   test     Adding or updating JSDOM fixtures or unit tests
+#   refactor Code restructuring without behavior changes
+#   ci       GitHub Actions workflows or CI tooling
+#   build    Expo config, native iOS/Android build, or signing changes
+#
+# Scopes:
+#   instagram | youtube | x | linkedin | engine | webview | ui | setup | docs | ci
+#
+# Examples:
+#   rules(instagram): hide updated sponsored carousel badge in home feed
+#   fix(webview): preserve DM single-reel exemption across client redirects
+#   feat(youtube): add toggle to hide live chat replay on watch pages
+#   test(linkedin): add JSDOM fixture for My Network PYMK cards
+#   docs(setup): clarify personal Apple Developer team signing steps
+#   ci(ci): verify WebView OAuth popup patch during workflow run

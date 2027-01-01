@@ -1,0 +1,63 @@
+name: Bug Report
+description: Report a build, signing, WebView, OAuth login, navigation guard, or app UI bug.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For broken site filters or leaked ads/Reels/Shorts, please use the **Broken Selector / Leaked Distraction** template instead.
+        Check [docs/TROUBLESHOOTING.md](https://github.com/arnavprabhu/sociallite/blob/main/docs/TROUBLESHOOTING.md) first for common signing and OAuth fixes.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iOS
+        - Android
+        - Both / Cross-platform
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment_method
+    attributes:
+      label: Deployment / build method
+      options:
+        - Local Xcode USB build (Release / Standalone)
+        - Expo Development Build (expo run:ios / expo run:android)
+        - EAS Build
+        - Expo Go
+        - iOS Simulator / Android Emulator
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment versions
+      description: OS version, Node version, and Xcode / Android Studio version if relevant.
+      placeholder: e.g., macOS 15.3, iOS 18.3, Node 22.14, Xcode 16.2
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide clear, numbered steps so maintainers can reproduce the issue.
+      placeholder: |
+        1. Open SocialLite and select ...
+        2. Tap ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: Expected vs. actual behavior
+      description: Describe what you expected to happen and what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Paste relevant terminal output, Metro/Xcode logs, or screenshots (redact any personal tokens, Team IDs, or credentials).

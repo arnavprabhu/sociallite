@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting Guide
+    url: https://github.com/arnavprabhu/sociallite/blob/main/docs/TROUBLESHOOTING.md
+    about: Check common build, signing, WebView login, and filter issues before opening a bug report.
+  - name: Updating Selectors Guide
+    url: https://github.com/arnavprabhu/sociallite/blob/main/docs/SELECTORS.md
+    about: Learn how to inspect live mobile web DOM, use the Debug overlay, and contribute a selector fix.
