@@ -204,6 +204,24 @@ export function FilteredWebView({
         onNavigationStateChange={handleNavigationStateChange}
         onShouldStartLoadWithRequest={handleShouldStartLoad}
       />
+      <View style={[styles.controls, { top: insets.top + 8 }]} pointerEvents="box-none">
+        <Pressable
+          accessibilityLabel="Back to platforms"
+          accessibilityRole="button"
+          onPress={onClose}
+          style={[styles.control, controlStyle]}
+        >
+          <Ionicons name="chevron-back" size={22} color={palette.text} />
+        </Pressable>
+        <Pressable
+          accessibilityLabel={`${platform.name} settings`}
+          accessibilityRole="button"
+          onPress={onOpenSettings}
+          style={[styles.control, controlStyle]}
+        >
+          <Ionicons name="settings-outline" size={20} color={palette.text} />
+        </Pressable>
+      </View>
     </View>
   );
 }
