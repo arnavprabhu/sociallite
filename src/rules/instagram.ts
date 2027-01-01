@@ -122,6 +122,37 @@ export const instagram: PlatformDefinition = {
       textPatterns: ['^Sponsored story$', '^Story ad$'],
       container: 'li, [role="listitem"], article',
     },
+    {
+      id: 'instagram-comments',
+      setting: 'hideComments',
+      selectors: [
+        '[aria-label="Comments"]',
+        '[aria-label*="comment" i][role="list"]',
+        '[data-comment-id]',
+        'ul[class*="comment" i]',
+        'a[href*="/comments/"]',
+      ],
+    },
+    {
+      id: 'instagram-stories',
+      setting: 'hideStories',
+      selectors: ['a[href*="/stories/"]', '[aria-label*="Stories" i]'],
+      container: 'li, [role="listitem"], nav > div, footer > div',
+      scope: 'home',
+    },
+    {
+      id: 'instagram-saved',
+      setting: 'hideSavedPosts',
+      selectors: ['a[href*="/saved/"]', 'a[href="/saved"]', '[aria-label*="Saved" i]'],
+      container: navigationContainer,
+    },
+    {
+      id: 'instagram-hide-feed',
+      setting: 'hideFeed',
+      selectors: ['article', 'main [role="list"]', 'main ul', 'main > div'],
+      scope: 'home',
+      mode: 'hide-feed',
+    },
   ],
   routes: [],
 };
