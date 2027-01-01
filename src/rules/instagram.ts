@@ -1,0 +1,53 @@
+import type { PlatformDefinition } from '../types';
+
+const postContainer = 'article, li, [role="listitem"]';
+const navigationContainer = 'nav li, footer li, [role="navigation"] li, [role="tablist"] li, nav > div, footer > div';
+
+/**
+ * Instagram rules deliberately prefer links, roles and visible text over
+ * generated class names. The observer in injection.ts re-runs these rules
+ * after React re-renders the page.
+ */
+export const instagram: PlatformDefinition = {
+  id: 'instagram',
+  name: 'Instagram',
+  url: 'https://www.instagram.com/',
+  origin: 'https://www.instagram.com',
+  userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+  accent: '#E1306C',
+  defaultSettings: {
+    blockReels: true,
+    blockPostSearch: true,
+    hideReposts: false,
+    hideAiPosts: false,
+    favorites: false,
+    instagramFavorites: [],
+    hideSingleVideoPosts: false,
+    blockAds: true,
+    blockSuggestedPosts: true,
+    blockStoryAds: true,
+    hideComments: false,
+    hideStories: false,
+    hideSavedPosts: false,
+    hideFeed: false,
+  },
+  settings: [
+    { key: 'blockReels', label: 'Block Reels', info: 'Removes Reels navigation, feed reels, and /reels/ routes.', section: 'blocking' },
+    { key: 'blockPostSearch', label: 'Block Post Search', info: 'Blocks Explore grid and hides post results while keeping account search available.', section: 'blocking' },
+    { key: 'hideReposts', label: 'Hide reposts', info: 'Hides posts whose visible marker says they were reposted.', badge: 'Beta', section: 'settings' },
+    { key: 'hideAiPosts', label: 'Hide AI-labelled posts', info: 'Hides posts explicitly labelled AI or AI-generated.', badge: 'Beta', section: 'settings' },
+    { key: 'favorites', label: 'Favorites', info: 'Shows only followed accounts whose usernames are in your Favorites list.', badge: 'New', section: 'settings' },
+    { key: 'hideSingleVideoPosts', label: 'Hide single-video posts', info: 'Hides home-feed posts that contain a single video without hiding carousels.', section: 'settings' },
+    { key: 'blockAds', label: 'Block Ads', info: 'Hides posts marked Sponsored or paid partnership.', section: 'settings' },
+    { key: 'blockSuggestedPosts', label: 'Block Suggested Posts', info: 'Hides suggested posts and stops the home feed at the caught-up marker.', section: 'settings' },
+    { key: 'blockStoryAds', label: 'Block story ads', info: 'Hides story items explicitly marked as sponsored.', section: 'settings' },
+    { key: 'hideComments', label: 'Hide comments', info: 'Hides comment lists and comment regions on posts without hiding carousels.', section: 'settings' },
+    { key: 'hideStories', label: 'Hide stories', info: 'Hides the home stories tray and blocks story routes.', section: 'settings' },
+    { key: 'hideSavedPosts', label: 'Hide saved posts', info: 'Hides the Saved navigation item and blocks Saved routes.', section: 'settings' },
+    { key: 'hideFeed', label: 'Hide feed', info: 'Hides the home feed while leaving DMs, profiles, and posting available.', section: 'settings' },
+  ],
+  rules: [
+
+  ],
+  routes: [],
+};
