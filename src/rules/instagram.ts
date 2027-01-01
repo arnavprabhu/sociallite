@@ -47,7 +47,19 @@ export const instagram: PlatformDefinition = {
     { key: 'hideFeed', label: 'Hide feed', info: 'Hides the home feed while leaving DMs, profiles, and posting available.', section: 'settings' },
   ],
   rules: [
-
+    {
+      id: 'instagram-reels-navigation',
+      setting: 'blockReels',
+      selectors: ['a[href*="/reels/"]', 'a[href="/reels"]', '[aria-label*="Reels" i]'],
+      container: navigationContainer,
+    },
+    {
+      id: 'instagram-reels-feed',
+      setting: 'blockReels',
+      selectors: ['article'],
+      has: 'a[href*="/reels/"], a[href*="/reel/"], [aria-label*="Reel" i]',
+      scope: 'home',
+    },
   ],
   routes: [],
 };
