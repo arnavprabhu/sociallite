@@ -694,9 +694,9 @@ const browserSource = String.raw`
 
   function isInfiniteTarget(target) {
     if (!target || !target.matches) return false;
-    if (target.matches('article, [role="listitem"], li, shreddit-post')) {
+    if (target.matches('article, [role="listitem"], li')) {
       var root = target.closest('main') || document.body;
-      var items = root.querySelectorAll('article, [role="listitem"], li, shreddit-post');
+      var items = root.querySelectorAll('article, [role="listitem"], li');
       return items.length > 0 && items[items.length - 1] === target;
     }
     var text = String(target.textContent || '').trim();
@@ -813,7 +813,7 @@ const browserSource = String.raw`
       if (infiniteRule.mode === 'infinite-scroll') applyInfiniteScroll(infiniteRule, textEntries, passTag);
     }
 
-  var APP_UPSELL_TEXT_RE = /((use|get|open|install|download|try|switch to|continue (?:in|on))\s+(?:the\s+)?(?:instagram|youtube|tiktok|facebook|reddit|snapchat|linkedin|x)?\s*app\b|\bopen instagram\b|\binstall instagram\b|\bget the full experience\b|\bsee more in the app\b|\bbest experienced in the app\b|\bopen in the app\b)/i;
+  var APP_UPSELL_TEXT_RE = /((use|get|open|install|download|try|switch to|continue (?:in|on))\s+(?:the\s+)?(?:instagram|youtube|linkedin|x)?\s*app\b|\bopen instagram\b|\binstall instagram\b|\bget the full experience\b|\bsee more in the app\b|\bbest experienced in the app\b|\bopen in the app\b)/i;
   var APP_UPSELL_BTN_RE = /^(use the app|open app|open in app|get the app|install app|install instagram|use the instagram app|get the instagram app|switch to the app|continue in app|continue in the app|open instagram|get instagram|download the app)$/i;
   var APP_UPSELL_DISMISS_RE = /^(not now|continue on web|stay on web|continue in browser|no thanks|maybe later|dismiss|close)$/i;
 
