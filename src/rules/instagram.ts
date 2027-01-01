@@ -102,6 +102,13 @@ export const instagram: PlatformDefinition = {
       notHas: 'button[aria-label="Next"], [aria-label*="Carousel" i], a[href*="/reels/"], a[href*="/reel/"]',
       scope: 'home',
     },
+    {
+      id: 'instagram-ads',
+      setting: 'blockAds',
+      selectors: ['[data-ad-preview="true"]', '[aria-label="Sponsored"]'],
+      textPatterns: ['^Sponsored$', '^Sponsored ·', '^Paid partnership$'],
+      container: postContainer,
+    },
   ],
   routes: [],
 };
