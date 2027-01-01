@@ -75,6 +75,33 @@ export function FilteredWebView({
     [platform, settings, debugOverlay],
   );
 
+  const postSettings = useCallback(() => {
+    if (!loadedRef.current) return;
+    const message: WebViewSettingsMessage = {
+      type: 'sociallite:settings',
+      settings,
+      debugOverlay,
+    };
+    webviewRef.current?.postMessage(JSON.stringify(message));
+  }, [debugOverlay, settings]);
+
+  useEffect(() => {
+    postSettings();
+  }, [postSettings]);
+
+  const handleLoad = useCallback((event: NativeSyntheticEvent<WebViewNavigation>) => {
+    loadedRef.current = true;
+    const { url, canGoBack } = event.nativeEvent;
+    canGoBackRef.current = canGoBack;
+    if (url && url !== 'about:blank') {
+      const decision = evaluateNavigation(platform, url, navStateRef.current, settingsRef.current, true);
+      if (!decision.blocked) {
+        navStateRef.current = decision.nextState;
+      }
+    }
+    postSettings();
+  }, [platform, postSettings]);
+
   return (
     <View style={[styles.container, { backgroundColor: palette.background }]}>
       <TypedWebView
@@ -89,6 +116,7 @@ export function FilteredWebView({
         cacheEnabled
         incognito={false}
         injectedJavaScriptBeforeContentLoaded={injection}
+        onLoad={handleLoad}
       />
     </View>
   );
