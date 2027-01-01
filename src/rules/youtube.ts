@@ -25,7 +25,7 @@ export const youtube: PlatformDefinition = {
     {
       id: 'youtube-shorts-shelves',
       setting: 'blockShorts',
-      selectors: ['ytd-reel-shelf-renderer'],
+      selectors: ['ytm-reel-shelf-renderer', 'reel-shelf-renderer', 'ytd-reel-shelf-renderer'],
     },
     {
       id: 'youtube-shorts-sections',
