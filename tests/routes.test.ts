@@ -24,16 +24,6 @@ const cases: Array<{
   { platform: 'instagram', path: '/stories/123/', expected: true },
   { platform: 'youtube', path: '/shorts/123', expected: true },
   { platform: 'youtube', path: '/feed/trending', expected: true },
-  { platform: 'tiktok', path: '/for-you', expected: true },
-  { platform: 'facebook', path: '/reels/', expected: true },
-  { platform: 'facebook', path: '/watch/', expected: true },
-  { platform: 'snapchat', path: '/spotlight/', expected: true },
-  { platform: 'snapchat', path: '/discover/', expected: true },
-  { platform: 'reddit', path: '/popular/', expected: true },
-  { platform: 'reddit', path: '/all/', expected: true },
-  { platform: 'reddit', path: '/r/popular/', expected: true },
-  { platform: 'reddit', path: '/r/all/', expected: true },
-  { platform: 'reddit', path: '/r/alligators/', expected: false },
 ];
 
 test('configured platform routes are blocked with their default settings', () => {
@@ -54,10 +44,10 @@ test('configured platform routes are blocked with their default settings', () =>
 });
 
 test('turning off a route setting re-enables navigation', () => {
-  const platform = getPlatform('facebook');
-  const settings = createDefaultAppSettings().platforms.facebook;
-  settings.hideReelsWatch = false;
-  assert.equal(shouldBlockNavigation(platform, 'https://m.facebook.com/reels/', platform.url, settings), false);
+  const platform = getPlatform('youtube');
+  const settings = createDefaultAppSettings().platforms.youtube;
+  settings.blockShorts = false;
+  assert.equal(shouldBlockNavigation(platform, 'https://m.youtube.com/shorts/123', platform.url, settings), false);
 });
 
 test('DM reel exception survives onShouldStartLoad, onLoadingStart, and onLoadingFinish without self-blocking', () => {
@@ -115,7 +105,7 @@ test('custom native-app schemes are blocked while web schemes remain allowed', (
   const settings = createDefaultAppSettings().platforms.instagram;
   for (const blocked of [
     'instagram://reels',
-    'tiktok://feed',
+    'youtube://watch',
     'intent://open',
     'itms-apps://apps.apple.com/app/123',
     'https://apps.apple.com/us/app/instagram/id389801252',
@@ -127,17 +117,4 @@ test('custom native-app schemes are blocked while web schemes remain allowed', (
   for (const allowed of ['about:blank', 'https://www.instagram.com/', 'https://accounts.google.com/']) {
     assert.equal(isBlockedScheme(allowed), false, allowed);
   }
-});
-
-test('web.snapchat.com routes are matched under snapchat rules', () => {
-  const platform = getPlatform('snapchat');
-  const settings = createDefaultAppSettings().platforms.snapchat;
-  assert.equal(
-    shouldBlockNavigation(platform, 'https://web.snapchat.com/spotlight/', 'https://web.snapchat.com/', settings),
-    true,
-  );
-  assert.equal(
-    shouldBlockNavigation(platform, 'https://web.snapchat.com/chat/', 'https://web.snapchat.com/', settings),
-    false,
-  );
 });

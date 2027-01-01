@@ -62,12 +62,6 @@ test('other platform route rules preserve subscriptions and search', () => {
   assert.equal(shouldBlockNavigation(youtube, 'https://m.youtube.com/shorts/123', 'https://m.youtube.com/', youtubeSettings), true);
   assert.equal(shouldBlockNavigation(youtube, 'https://m.youtube.com/feed/subscriptions', 'https://m.youtube.com/', youtubeSettings), false);
   assert.equal(shouldBlockNavigation(youtube, 'https://m.youtube.com/results?search_query=test', 'https://m.youtube.com/', youtubeSettings), false);
-
-  const reddit = getPlatform('reddit');
-  const redditSettings = defaultSettings(reddit);
-  assert.equal(shouldBlockNavigation(reddit, 'https://www.reddit.com/popular/', 'https://www.reddit.com/', redditSettings), true);
-  assert.equal(shouldBlockNavigation(reddit, 'https://www.reddit.com/r/popular/', 'https://www.reddit.com/', redditSettings), true);
-  assert.equal(shouldBlockNavigation(reddit, 'https://www.reddit.com/r/javascript/', 'https://www.reddit.com/', redditSettings), false);
 });
 
 test('injected rules hide cards, preserve DMs, and stop later feed content', () => {

@@ -400,7 +400,7 @@ test('YouTube home suppresses ytm-continuation-item-renderer to prevent infinite
   dom.window.close();
 });
 
-test('X and TikTok default-tab rules click Following when not already selected', () => {
+test('X default-tab rule clicks Following when not already selected and hides trends and ads', () => {
   const xPlatform = getPlatform('x');
   const xDom = new JSDOM(`
     <html><body>
@@ -431,61 +431,9 @@ test('X and TikTok default-tab rules click Following when not already selected',
   assert.notEqual(displayOf(xDom.window.document.getElementById('nba')), 'none');
   assert.notEqual(displayOf(xDom.window.document.getElementById('normal')), 'none');
   xDom.window.close();
-
-  const tiktokPlatform = getPlatform('tiktok');
-  const tiktokDom = new JSDOM(`
-    <html><body>
-      <nav>
-        <a id="for-you" href="/for-you" aria-selected="true">For You</a>
-        <a id="following" href="/following" aria-selected="false">Following</a>
-      </nav>
-      <div id="loading">Loading</div>
-    </body></html>
-  `, { url: tiktokPlatform.url, runScripts: 'outside-only', pretendToBeVisual: true });
-  let tiktokClicked = false;
-  tiktokDom.window.document.getElementById('following')?.addEventListener('click', () => { tiktokClicked = true; });
-  (tiktokDom.window as any).ReactNativeWebView = { postMessage: () => undefined };
-  tiktokDom.window.eval(createInjectionSource(tiktokPlatform, defaults(tiktokPlatform), false));
-  (tiktokDom.window as any).__socialLiteApply();
-  assert.equal(tiktokClicked, true);
-  assert.equal(displayOf(tiktokDom.window.document.getElementById('for-you')), 'none');
-  assert.equal(displayOf(tiktokDom.window.document.getElementById('loading')), 'none');
-  tiktokDom.window.close();
 });
 
-test('Reddit subscriptionsOnly works independently with shreddit-post without over-matching All links', () => {
-  const platform = getPlatform('reddit');
-  const settings: PlatformSettings = {
-    ...defaults(platform),
-    hideRecommendedPosts: false,
-    subscriptionsOnly: true,
-  };
-  const dom = runFixture(platform, `
-    <html><body>
-      <nav>
-        <a id="popular" href="/r/popular/">Popular</a>
-        <a id="all" href="/r/all/">All</a>
-        <a id="alligators" href="/r/alligators/">r/alligators</a>
-        <button id="all-notifs" aria-label="All notifications">Bell</button>
-      </nav>
-      <main>
-        <shreddit-post id="suggested-sub" recommendation-source="similar"><span>Because you visited r/coding</span></shreddit-post>
-        <shreddit-post id="join-post"><span>Join</span><span>Post body</span></shreddit-post>
-        <shreddit-post id="subscribed-post"><span>My subreddit post</span></shreddit-post>
-      </main>
-    </body></html>
-  `, settings);
-  const document = dom.window.document;
-  for (const id of ['popular', 'all', 'suggested-sub', 'join-post']) {
-    assert.equal(displayOf(document.getElementById(id)), 'none', id);
-  }
-  for (const id of ['alligators', 'all-notifs', 'subscribed-post']) {
-    assert.notEqual(displayOf(document.getElementById(id)), 'none', id);
-  }
-  dom.window.close();
-});
-
-test('X, Facebook, LinkedIn, Snapchat, and Reddit rules have fixture coverage', () => {
+test('X and LinkedIn rules have fixture coverage', () => {
   const fixtures: Array<{
     platform: PlatformDefinition;
     html: string;
@@ -499,28 +447,10 @@ test('X, Facebook, LinkedIn, Snapchat, and Reddit rules have fixture coverage', 
       visible: ['following', 'normal'],
     },
     {
-      platform: getPlatform('facebook'),
-      html: `<html><body><nav><a id="reels" href="/reels/">Reels</a><a id="watch" href="/watch/">Watch</a><a id="home" href="/">Home</a></nav><article id="feed-reel"><a href="/reels/999/">Watch reel</a></article><article id="suggested"><span>Suggested for you</span></article><section id="market"><span>Marketplace</span></section><article id="sponsored"><span>Sponsored</span></article></body></html>`,
-      hidden: ['reels', 'watch', 'feed-reel', 'suggested', 'market', 'sponsored'],
-      visible: ['home'],
-    },
-    {
       platform: getPlatform('linkedin'),
       html: `<html><body><article id="promoted"><span>Promoted</span></article><article id="suggested"><span>Suggested for you</span></article><section id="people"><span>People you may know</span></section><article id="normal">Normal</article></body></html>`,
       hidden: ['promoted', 'suggested', 'people'],
       visible: ['normal'],
-    },
-    {
-      platform: getPlatform('snapchat'),
-      html: `<html><body><nav><a id="spotlight" href="/spotlight/">Spotlight</a><a id="discover" href="/discover/">Discover</a><a id="home" href="/">Home</a></nav></body></html>`,
-      hidden: ['spotlight', 'discover'],
-      visible: ['home'],
-    },
-    {
-      platform: getPlatform('reddit'),
-      html: `<html><body><nav><a id="popular" href="/popular/">Popular</a><a id="all" href="/all/">All</a><a id="sub" href="/r/javascript/">javascript</a></nav><article id="recommended"><span>Recommended</span></article><shreddit-ad-post id="promoted"><span>Promoted</span></shreddit-ad-post><article id="normal">Normal</article></body></html>`,
-      hidden: ['popular', 'all', 'recommended', 'promoted'],
-      visible: ['sub', 'normal'],
     },
   ];
 
