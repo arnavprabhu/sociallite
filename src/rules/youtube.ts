@@ -39,8 +39,28 @@ export const youtube: PlatformDefinition = {
       selectors: ['a[href*="/shorts"]', '[aria-label*="Shorts" i]'],
       container: 'ytm-pivot-bar-item-renderer, nav li, ytd-horizontal-list-renderer li, [role="navigation"] li, [role="tab"]',
     },
+    {
+      id: 'youtube-home-recommendations',
+      setting: 'hideHomeRecommendations',
+      selectors: [
+        'ytm-rich-item-renderer',
+        'ytm-video-with-context-renderer',
+        'ytm-compact-video-renderer',
+        'ytd-rich-item-renderer',
+        'ytd-video-renderer',
+        'ytd-grid-video-renderer',
+      ],
+      scope: 'home',
+    },
+    {
+      id: 'youtube-autoplay',
+      setting: 'blockAutoplay',
+      selectors: ['video'],
+      mode: 'autoplay',
+    },
   ],
   routes: [
     { pattern: '^/shorts(?:/|$)', setting: 'blockShorts' },
+    { pattern: '^/feed/trending(?:/|$)', setting: 'hideHomeRecommendations' },
   ],
 };
