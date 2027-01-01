@@ -14,7 +14,7 @@
       "package": "com.arnavprabhu.sociallite",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundColor": "#0D1119"
       }
     },
     "web": {
