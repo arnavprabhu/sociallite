@@ -85,6 +85,15 @@ export const instagram: PlatformDefinition = {
       textPatterns: ['^AI$', '^AI-generated$', '^AI generated$', '^Artificial intelligence$'],
       container: postContainer,
     },
+    {
+      id: 'instagram-favorites-feed',
+      setting: 'favorites',
+      selectors: ['article'],
+      accountSelector: 'a[href]',
+      listKey: 'instagramFavorites',
+      scope: 'home',
+      mode: 'favorites-only',
+    },
   ],
   routes: [],
 };
