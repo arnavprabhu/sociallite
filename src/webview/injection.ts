@@ -337,6 +337,56 @@ const browserSource = String.raw`
     }
   }
 
+  function applyEndFeed(rule, textEntries, passTag) {
+    if (!enabled(rule.setting) || !scopeMatches(rule.scope)) {
+      state.feedEnded = false;
+      state.feedEndMarker = null;
+      document.documentElement.removeAttribute('data-sociallite-feed-ended');
+      return;
+    }
+    var marker = null;
+    for (var index = 0; index < textEntries.length; index += 1) {
+      if (matchesAny(textEntries[index].text, rule.endMarkers)) {
+        marker = textEntries[index].parent;
+        break;
+      }
+    }
+    if (!marker) {
+      state.feedEnded = false;
+      state.feedEndMarker = null;
+      document.documentElement.removeAttribute('data-sociallite-feed-ended');
+      return;
+    }
+
+    state.feedEnded = true;
+    state.feedEndMarker = marker;
+    document.documentElement.setAttribute('data-sociallite-feed-ended', 'true');
+
+    // Walk upward from the caught-up marker to <main> (or document.body),
+    // hiding all following element siblings at EVERY nesting level. This works
+    // whether feed cards are direct children of <main> or nested inside React
+    // wrapper divs.
+    var root = marker.closest('main') || document.body;
+    var cursor = marker;
+    while (cursor && cursor !== root && cursor !== document.body && cursor !== document.documentElement) {
+      var sibling = cursor.nextElementSibling;
+      while (sibling) {
+        hideElement(sibling, rule.id + '-after-end', passTag);
+        sibling = sibling.nextElementSibling;
+      }
+      cursor = cursor.parentElement;
+    }
+
+    // Also catch loading placeholders nested inside the same container as the marker.
+    for (var nodeIndex = 0; nodeIndex < textEntries.length; nodeIndex += 1) {
+      var entry = textEntries[nodeIndex];
+      if (!/^(loading|loading more|more posts)$/i.test(entry.text)) continue;
+      if ((marker.compareDocumentPosition(entry.parent) & 4) === 0) continue;
+      var container = entry.parent.closest('div, li, [role="listitem"]') || entry.parent;
+      hideElement(container, rule.id + '-loading-after-end', passTag);
+    }
+  }
+
 `;
 
 export function createInjectionSource(
