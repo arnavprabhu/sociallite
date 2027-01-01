@@ -73,6 +73,18 @@ export const instagram: PlatformDefinition = {
       container: postContainer,
       scope: 'explore',
     },
+    {
+      id: 'instagram-reposts',
+      setting: 'hideReposts',
+      textPatterns: ['^Reposted$', '^Reposted by', 'reposted by'],
+      container: postContainer,
+    },
+    {
+      id: 'instagram-ai-posts',
+      setting: 'hideAiPosts',
+      textPatterns: ['^AI$', '^AI-generated$', '^AI generated$', '^Artificial intelligence$'],
+      container: postContainer,
+    },
   ],
   routes: [],
 };
