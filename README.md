@@ -125,3 +125,23 @@ A rule can use `selectors`, `textPatterns`, `container`, `has`, `scope`, and a `
 
 Instagram's **Favorites** list is an additional local text field, not a toggle. Add usernames without `@` or with `@`; duplicates are ignored. The app does not automatically scrape your following list.
 
+## Known limitations
+
+- **Live DOM drift:** all selectors and text markers are best-effort. Instagram and other sites can change markup, localization, or route names without notice.
+- **Mobile-web parity:** some platforms push users to their native app, app store, login, consent, CAPTCHA, or app-only features. A WebView cannot guarantee those flows.
+- **Sessions:** login happens on the real site. Third-party cookie restrictions, consent screens, 2FA, and site-specific storage can still interrupt a session. SocialLite does not clear cookies or cache.
+- **Infinite feeds:** feed-end and endless-scroll suppression depend on DOM markers and IntersectionObserver behavior. Custom scroll containers and direct fetch loaders can bypass them.
+- **Autoplay:** removing the `autoplay` attribute is reliable in the fixture; suppressing a site's JavaScript `ended`-to-next handler is heuristic and can vary by site version.
+- **Favorites:** usernames are entered manually. If a post does not expose a recognizable author link, the favorites-only rule hides it rather than guessing.
+- **DM reel exception:** it relies on the current `/direct/` route and Instagram's singular `/reel/` URL. Other shared-link formats may be blocked.
+- **App-redirect schemes:** custom schemes (`instagram://`, `tiktok://`, `intent://`, `itms-apps://`, etc.) are blocked in `onShouldStartLoadWithRequest` so mobile sites cannot hijack the WebView into opening native apps or app stores, while HTTPS auth/SSO flows stay inside the WebView.
+- **Debug mode:** revealing hidden nodes is deliberately invasive and may make the page look broken; turn it off for normal use.
+
+## Validation performed
+
+- `npm test`: covers route policy, multi-event DM-reel lifecycle, custom scheme blocking, programmatic SPA navigation, click interception, iOS/Android `postMessage` delivery, actual injected JavaScript, nested `end-feed` and `IntersectionObserver` filtering, live settings restoration, debug mode, favorites, nav rebalancing, `default-tab`, autoplay `ended` suppression, dark-mode defaults, and representative rules for every platform.
+- `npx tsc --noEmit`: passes.
+- `npx expo-doctor`: all 20 checks pass.
+- `npx expo export --platform ios` and `npx expo export --platform android`: both pass and produce platform bundles.
+
+No physical-device or authenticated live-site test was available while building this repository.
