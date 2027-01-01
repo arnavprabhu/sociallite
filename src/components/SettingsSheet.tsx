@@ -201,6 +201,35 @@ export function SettingsSheet({
               </View>
             ) : null}
 
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: palette.secondaryText }]}>APP & DEVELOPER</Text>
+              <View style={[styles.group, { backgroundColor: palette.card }]}>
+                <View style={[styles.rowWrapper, { backgroundColor: palette.card }]}>
+                  <View style={[styles.row, { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.separator }]}>
+                    <Text style={[styles.rowLabel, styles.flex, { color: palette.text }]}>Dark mode</Text>
+                    <Switch
+                      accessibilityLabel="Dark mode"
+                      value={dark}
+                      onValueChange={onToggleDarkMode}
+                      trackColor={{ false: palette.separator, true: colors.green }}
+                      thumbColor="#FFFFFF"
+                    />
+                  </View>
+                </View>
+                <View style={[styles.rowWrapper, { backgroundColor: palette.card }]}>
+                  <View style={styles.row}>
+                    <Text style={[styles.rowLabel, styles.flex, { color: palette.text }]}>Debug overlay</Text>
+                    <Switch
+                      accessibilityLabel="Debug overlay"
+                      value={debugOverlay}
+                      onValueChange={onToggleDebug}
+                      trackColor={{ false: palette.separator, true: colors.green }}
+                      thumbColor="#FFFFFF"
+                    />
+                  </View>
+                </View>
+              </View>
+            </View>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
