@@ -10,12 +10,12 @@ export const colors = {
   red: '#FF3B30',
   blue: '#007AFF',
   darkBackground: '#000000',
-  darkGroupedBackground: '#1C1C1E',
+  darkGroupedBackground: '#000000',
   darkCard: '#1C1C1E',
   darkBadgeBackground: '#2C2C2E',
   darkText: '#FFFFFF',
   darkSecondaryText: '#98989D',
-  darkSeparator: '#3A3A3C',
+  darkSeparator: '#38383A',
 };
 
 export type Theme = typeof colors;
