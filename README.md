@@ -57,3 +57,24 @@ With Instagram **Block Suggested Posts** enabled, the injected engine looks for 
 
 This is necessarily heuristic: a site can use a different marker, a custom scroll container, or a network loader that the WebView script cannot intercept.
 
+## Updating selectors when a site changes
+
+1. Open the platform in SocialLite and enable **Debug** on the home screen or in its settings sheet.
+2. Inspect the outlined nodes and the hidden count. The debug overlay intentionally reveals hidden elements so broken selectors can be diagnosed.
+3. Edit `src/rules/<platform>.ts`, not the generated bundle. Prefer stable signals:
+   - `href` paths such as `/reels/`, `/explore/`, `/shorts/`, `/popular/`;
+   - `aria-label` and semantic `role` attributes;
+   - visible text such as `Sponsored`, `Suggested for you`, or `Promoted`.
+4. Avoid generated class names where possible. If a container is needed, use a semantic `container` selector (`article`, `li`, `section`, or a navigation role) rather than a long generated class string.
+5. Add or adjust a route in `routes` when the destination itself should be blocked. Add a `scope: 'home'` rule when DMs/profile content must remain untouched.
+6. Run:
+
+   ```sh
+   npm test
+   npx tsc --noEmit
+   ```
+
+   Add a representative DOM fixture to `tests/platformRules.test.ts` for a new selector. The tests execute the actual injected JavaScript in jsdom; they do not prove that the live site currently uses that DOM.
+
+A rule can use `selectors`, `textPatterns`, `container`, `has`, `scope`, and a `mode`. Special modes are `favorites-only`, `hide-feed`, `end-feed`, `infinite-scroll`, `autoplay`, and `default-tab`.
+
