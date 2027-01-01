@@ -178,3 +178,47 @@ test('mutation observer applies rules to newly inserted content', async () => {
   dom.window.close();
 });
 
+test('all platform selectors and route expressions are syntactically valid', () => {
+  const dom = new JSDOM('<html><body></body></html>');
+  for (const platform of PLATFORMS) {
+    for (const rule of platform.rules) {
+      for (const selector of rule.selectors || []) {
+        assert.doesNotThrow(() => dom.window.document.querySelectorAll(selector), `${platform.id}: ${selector}`);
+      }
+      if (rule.has) {
+        assert.doesNotThrow(() => dom.window.document.querySelectorAll(rule.has!), `${platform.id}: has ${rule.has}`);
+      }
+      if (rule.notHas) {
+        assert.doesNotThrow(() => dom.window.document.querySelectorAll(rule.notHas!), `${platform.id}: notHas ${rule.notHas}`);
+      }
+      for (const pattern of rule.textPatterns || []) {
+        assert.doesNotThrow(() => new RegExp(pattern), `${platform.id}: ${pattern}`);
+      }
+      for (const marker of rule.endMarkers || []) {
+        assert.doesNotThrow(() => new RegExp(marker), `${platform.id}: ${marker}`);
+      }
+    }
+    for (const route of platform.routes) {
+      assert.doesNotThrow(() => new RegExp(route.pattern), `${platform.id}: ${route.pattern}`);
+    }
+  }
+  dom.window.close();
+});
+
+test('persisted settings default to dark mode, merge with defaults, and reject malformed values', () => {
+  const fresh = createDefaultAppSettings();
+  assert.equal(fresh.darkMode, true);
+
+  const normalized = normalizeAppSettings({
+    platforms: { instagram: { blockReels: false, instagramFavorites: ['Friend'] } },
+    debugOverlay: true,
+    darkMode: false,
+  });
+  assert.equal(normalized.platforms.instagram.blockReels, false);
+  assert.deepEqual(normalized.platforms.instagram.instagramFavorites, ['Friend']);
+  assert.equal(normalized.platforms.instagram.blockAds, true);
+  assert.equal(normalized.debugOverlay, true);
+  assert.equal(normalized.darkMode, false);
+  assert.equal(normalizeAppSettings(null).platforms.instagram.blockReels, true);
+  assert.equal(normalizeAppSettings(null).darkMode, true);
+});
