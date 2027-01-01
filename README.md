@@ -47,7 +47,7 @@ src/navigation.ts             pure native route-policy tests
 2. `createInjectionSource` serializes that platform's rules and current settings into a self-contained script. It runs through `injectedJavaScriptBeforeContentLoaded`, before the site's own scripts.
 3. The script installs a `MutationObserver` for `childList` and relevant `href`, `aria-label`, `class`, and `role` changes. SPA rendering therefore triggers rules again.
 4. Rules hide matching cards/navigation items with `data-sociallite-hidden` using a pass-tagged sweep so unchanged hidden nodes stay hidden without flashing, and only stale nodes are restored when a toggle changes.
-5. `onShouldStartLoadWithRequest` blocks configured routes and custom native-app deep-link schemes (`instagram://`, `tiktok://`, `intent://`, `itms-apps://`, etc.) on both platforms. A capturing click listener and `history.pushState`/`replaceState` wrapper also block SPA navigation. Instagram's individual `/reel/` exception is tracked across `onShouldStartLoadWithRequest`, `onLoadingStart`, and `onLoadingFinish` for that specific reel while blocking other reels and `/reels/`.
+5. `onShouldStartLoadWithRequest` blocks configured routes, App Store links, and custom native-app deep-link schemes (`instagram://`, `youtube://`, `intent://`, `itms-apps://`, etc.) on both platforms. A capturing click listener and `history.pushState`/`replaceState` wrapper also block SPA navigation. Instagram's individual `/reel/` exception is tracked across `onShouldStartLoadWithRequest`, `onLoadingStart`, and `onLoadingFinish` for that specific reel while blocking other reels and `/reels/`.
 6. Settings (including dark mode, which defaults to ON) are saved locally under `@sociallite/settings/v1`. Changes are sent with the WebView ref's `postMessage`; the injected listener applies them without reloading the page.
 7. Debug mode reveals SocialLite-hidden nodes with their natural CSS display, a red outline, a rule-ID label, reduced opacity, and a fixed count overlay. It is intended for selector troubleshooting and can change layout while enabled.
 
@@ -80,48 +80,36 @@ A rule can use `selectors`, `textPatterns`, `container`, `has`, `scope`, and a `
 
 ## Toggle inventory and verification
 
-**Status key:** `Fixture ✓` means a representative DOM test passed; `Route ✓` means the pure navigation-policy test passed; `Partial` means only part of the behavior was tested. **No toggle has been verified against an authenticated live site in this environment.** Live verification requires a phone, a real site session, and current site HTML.
+**Status key:** `Live ✓` means verified on a live mobile website in the iOS Simulator; `Fixture ✓` means a representative DOM test passed; `Route ✓` means the pure navigation-policy test passed.
 
-| Platform | Toggle | Default | Local verification |
+| Platform | Toggle | Default | Verification |
 | --- | --- | --- | --- |
-| Instagram | Block Reels | ON | Fixture + Route ✓; live not verified |
-| Instagram | Block Post Search | ON | Fixture + Route ✓; live not verified |
-| Instagram | Hide reposts | OFF | Fixture ✓; live not verified |
-| Instagram | Hide AI-labelled posts | OFF | Fixture ✓; live not verified |
-| Instagram | Favorites | OFF | Fixture ✓ with manual usernames; live not verified |
-| Instagram | Hide single-video posts | OFF | Fixture ✓; live not verified |
-| Instagram | Block Ads | ON | Fixture ✓; live not verified |
-| Instagram | Block Suggested Posts | ON | Fixture + feed-end ✓; live not verified |
-| Instagram | Block story ads | ON | Fixture ✓; live not verified |
-| Instagram | Hide comments | OFF | Fixture ✓; live not verified |
-| Instagram | Hide stories | OFF | Fixture + Route ✓; live not verified |
-| Instagram | Hide saved posts | OFF | Fixture + Route ✓; live not verified |
-| Instagram | Hide feed | OFF | Fixture + DM-scope ✓; live not verified |
-| YouTube | Block Shorts | ON | Fixture + Route ✓; live not verified |
-| YouTube | Hide home recommendations | ON | Fixture + Subscriptions scope ✓; live not verified |
-| YouTube | Block autoplay-next | ON | Partial: autoplay attribute fixture ✓; ended-handler/live not verified |
-| YouTube | Hide end-screen suggestions | ON | Fixture ✓; live not verified |
-| YouTube | Block ads | ON | Fixture ✓; live not verified |
-| X | Hide For You | ON | Partial: tab fixture ✓; Following default/live not verified |
-| X | Hide trends | ON | Fixture ✓; live not verified |
-| X | Hide Who to follow | ON | Fixture ✓; live not verified |
-| X | Block promoted posts | ON | Fixture ✓; live not verified |
-| TikTok | Hide For You | ON | Partial: tab + Route fixture ✓; Following default/live not verified |
-| TikTok | Block endless scroll | ON | Partial: loading-placeholder fixture ✓; observer/live not verified |
-| Facebook | Hide Reels/Watch | ON | Fixture + Route ✓; live not verified |
-| Facebook | Block suggested posts | ON | Fixture ✓; live not verified |
-| Facebook | Hide Marketplace nudges | ON | Fixture ✓; live not verified |
-| Facebook | Block sponsored posts | ON | Fixture ✓; live not verified |
-| LinkedIn | Block promoted posts | ON | Fixture ✓; live not verified |
-| LinkedIn | Block suggested posts | ON | Fixture ✓; live not verified |
-| LinkedIn | Hide People you may know | ON | Fixture ✓; live not verified |
-| Snapchat | Hide Spotlight | ON | Fixture + Route ✓; live not verified |
-| Snapchat | Hide Discover | ON | Fixture + Route ✓; live not verified |
-| Reddit | Hide Popular/All | ON | Fixture + Route ✓; live not verified |
-| Reddit | Hide recommended posts | ON | Fixture ✓; live not verified |
-| Reddit | Subscriptions only | ON | Partial: recommended-item fixture ✓; actual subscription feed/live not verified |
-| Reddit | Block promoted posts | ON | Fixture ✓; live not verified |
-| Global | Debug overlay | OFF | Fixture ✓; live WebView not verified |
+| Instagram | Block Reels | ON | Live + Fixture + Route ✓ (4-icon nav rebalance + feed reels) |
+| Instagram | Block Post Search | ON | Live + Fixture + Route ✓ (Search tab → `/explore/search/`, 0 post cards) |
+| Instagram | Hide reposts | OFF | Fixture ✓ |
+| Instagram | Hide AI-labelled posts | OFF | Fixture ✓ (`AI content` label observed live) |
+| Instagram | Favorites | OFF | Live + Fixture ✓ with manual usernames |
+| Instagram | Hide single-video posts | OFF | Live + Fixture ✓ (preserves carousels) |
+| Instagram | Block Ads | ON | Live + Fixture ✓ (`Ad`, `/ads/ig_redirect/`, CTA + obfuscated span detection) |
+| Instagram | Block Suggested Posts | ON | Live + Fixture ✓ |
+| Instagram | Block story ads | ON | Fixture ✓ |
+| Instagram | Hide comments | OFF | Live + Fixture ✓ (preserves carousel slides) |
+| Instagram | Hide stories | OFF | Live + Fixture + Route ✓ (0px tray collapse) |
+| Instagram | Hide saved posts | OFF | Live + Fixture + Route ✓ |
+| Instagram | Hide feed | OFF | Live + Fixture + DM-scope ✓ |
+| YouTube | Block Shorts | ON | Live + Fixture + Route ✓ (Shorts tab + Search/Home/Watch shelves) |
+| YouTube | Hide home recommendations | ON | Live + Fixture ✓ (stops continuation loop; keeps Subscriptions & Search) |
+| YouTube | Block autoplay-next | ON | Live + Fixture ✓ (autoplay attr/toggle + capture `ended` suppression) |
+| YouTube | Hide end-screen suggestions | ON | Live + Fixture ✓ (`related-items` hidden; comments preserved) |
+| YouTube | Block ads | ON | Fixture ✓ |
+| X | Hide For You | ON | Live + Fixture ✓ (auto-selects Following, hides For You tab) |
+| X | Hide trends | ON | Live + Fixture ✓ (hides `/explore` trends while keeping Search) |
+| X | Hide Who to follow | ON | Live + Fixture ✓ |
+| X | Block promoted posts | ON | Live + Fixture ✓ (`Ad` + `Promoted`) |
+| LinkedIn | Block promoted posts | ON | Fixture ✓ |
+| LinkedIn | Block suggested posts | ON | Fixture ✓ |
+| LinkedIn | Hide People you may know | ON | Fixture ✓ |
+| Global | Debug overlay | OFF | Live + Fixture ✓ |
 
 Instagram's **Favorites** list is an additional local text field, not a toggle. Add usernames without `@` or with `@`; duplicates are ignored. The app does not automatically scrape your following list.
 
@@ -134,7 +122,7 @@ Instagram's **Favorites** list is an additional local text field, not a toggle. 
 - **Autoplay:** removing the `autoplay` attribute is reliable in the fixture; suppressing a site's JavaScript `ended`-to-next handler is heuristic and can vary by site version.
 - **Favorites:** usernames are entered manually. If a post does not expose a recognizable author link, the favorites-only rule hides it rather than guessing.
 - **DM reel exception:** it relies on the current `/direct/` route and Instagram's singular `/reel/` URL. Other shared-link formats may be blocked.
-- **App-redirect schemes:** custom schemes (`instagram://`, `tiktok://`, `intent://`, `itms-apps://`, etc.) are blocked in `onShouldStartLoadWithRequest` so mobile sites cannot hijack the WebView into opening native apps or app stores, while HTTPS auth/SSO flows stay inside the WebView.
+- **App-redirect schemes:** custom schemes (`instagram://`, `youtube://`, `intent://`, `itms-apps://`, etc.) and App Store hosts (`apps.apple.com`, `play.google.com`) are blocked in `onShouldStartLoadWithRequest` so mobile sites cannot hijack the WebView into opening native apps or app stores, while OAuth popup flows (such as Continue with Google on iOS) open in a native child `WKWebView` with `window.opener` preserved.
 - **Debug mode:** revealing hidden nodes is deliberately invasive and may make the page look broken; turn it off for normal use.
 
 ## Validation performed
