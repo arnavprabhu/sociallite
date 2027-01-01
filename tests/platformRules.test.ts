@@ -84,3 +84,62 @@ test('Instagram hideSingleVideoPosts works independently and preserves video car
   dom.window.close();
 });
 
+test('Instagram optional post, comment, story, saved, and hideFeed rules work without breaking carousels', () => {
+  const platform = getPlatform('instagram');
+  const settings: PlatformSettings = {
+    ...defaults(platform),
+    hideReposts: true,
+    hideAiPosts: true,
+    blockStoryAds: true,
+    hideComments: true,
+    hideStories: true,
+    hideSavedPosts: true,
+    blockSuggestedPosts: true,
+  };
+  const dom = runFixture(platform, `
+    <html><body>
+      <nav>
+        <a id="stories" href="/stories/123/">Stories</a>
+        <a id="saved" href="/friend/saved/">Saved</a>
+        <a id="messages" href="/direct/inbox/">Messages</a>
+      </nav>
+      <main>
+        <article id="repost"><span>Reposted by friend</span></article>
+        <article id="ai"><span>AI-generated</span></article>
+        <article id="story-ad"><span>Sponsored story</span></article>
+        <article id="suggested"><span>Suggested for you</span></article>
+        <article id="carousel-post">
+          <ul id="carousel-slides"><li>Slide 1</li><li>Slide 2</li></ul>
+          <div id="comments" aria-label="Comments"><span>Nice!</span></div>
+        </article>
+      </main>
+    </body></html>
+  `, settings);
+  const document = dom.window.document;
+  for (const id of ['stories', 'saved', 'repost', 'ai', 'story-ad', 'suggested', 'comments']) {
+    assert.equal(displayOf(document.getElementById(id)), 'none', id);
+  }
+  assert.notEqual(displayOf(document.getElementById('carousel-slides')), 'none');
+  assert.notEqual(displayOf(document.getElementById('carousel-post')), 'none');
+  assert.notEqual(displayOf(document.getElementById('messages')), 'none');
+
+  // Enable hideFeed on home: hides feed posts while keeping nav intact
+  (dom.window as any).__socialLiteUpdate({ ...settings, hideFeed: true }, false);
+  assert.equal(displayOf(document.getElementById('carousel-post')), 'none');
+  assert.notEqual(displayOf(document.getElementById('messages')), 'none');
+  dom.window.close();
+});
+
+test('Instagram Explore search removes post cards while retaining account results', () => {
+  const platform = getPlatform('instagram');
+  const dom = runFixture(platform, `
+    <html><body><main>
+      <article id="post-result"><a href="/p/123/">Post</a></article>
+      <article id="account-result"><a href="/friend/">Friend</a></article>
+    </main></body></html>
+  `, defaults(platform), 'https://www.instagram.com/explore/search/');
+  assert.equal(displayOf(dom.window.document.getElementById('post-result')), 'none');
+  assert.notEqual(displayOf(dom.window.document.getElementById('account-result')), 'none');
+  dom.window.close();
+});
+
