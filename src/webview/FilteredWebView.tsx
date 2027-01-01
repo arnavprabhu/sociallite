@@ -102,6 +102,62 @@ export function FilteredWebView({
     postSettings();
   }, [platform, postSettings]);
 
+  const handleShouldStartLoad = useCallback((request: { url: string }) => {
+    const decision = evaluateNavigation(
+      platform,
+      request.url,
+      navStateRef.current,
+      settingsRef.current,
+      false,
+    );
+    if (!decision.blocked) {
+      navStateRef.current = decision.nextState;
+      return true;
+    }
+    return false;
+  }, [platform]);
+
+  const handleNavigationStateChange = useCallback((event: WebViewNavigation) => {
+    canGoBackRef.current = event.canGoBack;
+    const url = event.url;
+    if (!url || url === 'about:blank') return;
+
+    const decision = evaluateNavigation(
+      platform,
+      url,
+      navStateRef.current,
+      settingsRef.current,
+      true,
+    );
+    if (decision.blocked) {
+      webviewRef.current?.stopLoading();
+      webviewRef.current?.injectJavaScript(
+        `window.location.replace(${JSON.stringify(decision.fallbackUrl)}); true;`,
+      );
+      return;
+    }
+    navStateRef.current = decision.nextState;
+  }, [platform]);
+
+  const handleMessage = useCallback((event: WebViewMessageEvent) => {
+    try {
+      const message = JSON.parse(event.nativeEvent.data) as Partial<WebViewRouteMessage>;
+      if (message.type !== 'sociallite:route' || typeof message.url !== 'string') return;
+      const decision = evaluateNavigation(
+        platform,
+        message.url,
+        navStateRef.current,
+        settingsRef.current,
+        true,
+      );
+      if (!decision.blocked) {
+        navStateRef.current = decision.nextState;
+      }
+    } catch {
+      // Other site messages are not SocialLite protocol messages.
+    }
+  }, [platform]);
+
   return (
     <View style={[styles.container, { backgroundColor: palette.background }]}>
       <TypedWebView
@@ -115,8 +171,14 @@ export function FilteredWebView({
         thirdPartyCookiesEnabled
         cacheEnabled
         incognito={false}
+        originWhitelist={['*']}
+        setSupportMultipleWindows={false}
+        allowsInlineMediaPlayback
         injectedJavaScriptBeforeContentLoaded={injection}
         onLoad={handleLoad}
+        onMessage={handleMessage}
+        onNavigationStateChange={handleNavigationStateChange}
+        onShouldStartLoadWithRequest={handleShouldStartLoad}
       />
     </View>
   );
