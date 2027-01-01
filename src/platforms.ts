@@ -3,7 +3,6 @@ import { instagram } from './rules/instagram';
 import { linkedin } from './rules/linkedin';
 import { reddit } from './rules/reddit';
 import { snapchat } from './rules/snapchat';
-import { tiktok } from './rules/tiktok';
 import { x } from './rules/x';
 import { youtube } from './rules/youtube';
 import type { PlatformDefinition, PlatformId } from './types';
@@ -12,7 +11,6 @@ export const PLATFORMS: readonly PlatformDefinition[] = [
   instagram,
   youtube,
   x,
-  tiktok,
   facebook,
   linkedin,
   snapchat,
