@@ -32,10 +32,44 @@ interface PlatformCardProps {
   onSettings: () => void;
 }
 
+function PlatformCard({ platform, active, dark, onOpen, onSettings }: PlatformCardProps) {
+  const palette = getPalette(dark);
+  return (
+    <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.separator }]}>
+      <Pressable
+        accessibilityLabel={`${platform.name}, blocking ${active ? 'on' : 'off'}`}
+        accessibilityHint="Opens the mobile website. Long press for settings."
+        accessibilityRole="button"
+        onPress={onOpen}
+        onLongPress={onSettings}
+        style={styles.cardPressable}
+      >
+        <PlatformIcon platformId={platform.id} accent={platform.accent} size={66} />
+        <Text style={[styles.platformName, { color: palette.text }]}>{platform.name}</Text>
+      </Pressable>
+      <View style={[styles.badge, { backgroundColor: active ? colors.green : colors.red }]}>
+        <Text style={styles.badgeText}>{active ? 'ON' : 'OFF'}</Text>
+      </View>
+      <Pressable
+        accessibilityLabel={`${platform.name} settings`}
+        accessibilityRole="button"
+        onPress={onSettings}
+        style={styles.gear}
+        hitSlop={8}
+      >
+        <Ionicons name="settings-outline" size={19} color={palette.secondaryText} />
+      </Pressable>
+    </View>
+  );
+}
+
 export function HomeScreen({
   settings,
   dark,
+  onOpenPlatform,
+  onOpenSettings,
   onToggleDebug,
+  onToggleDarkMode,
 }: HomeScreenProps) {
   const palette = getPalette(dark);
   return (
@@ -44,11 +78,34 @@ export function HomeScreen({
         <View style={styles.header}>
           <View>
             <Text style={[styles.title, { color: palette.text }]}>SocialLite</Text>
+            <Text style={[styles.subtitle, { color: palette.secondaryText }]}>
+              Friends only. Fewer endless feeds.
+            </Text>
           </View>
-          <View style={styles.debugControl}>
-            <Text style={[styles.debugLabel, { color: palette.text }]}>Debug</Text>
-            <Switch value={settings.debugOverlay} onValueChange={onToggleDebug} />
+          <View style={styles.headerActions}>
+            <View style={styles.debugControl}>
+              <Text style={[styles.debugLabel, { color: palette.text }]}>Debug</Text>
+              <Switch
+                accessibilityLabel="Debug overlay"
+                value={settings.debugOverlay}
+                onValueChange={onToggleDebug}
+                trackColor={{ false: palette.separator, true: colors.green }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
           </View>
+        </View>
+        <View style={styles.grid}>
+          {PLATFORMS.map((platform) => (
+            <PlatformCard
+              key={platform.id}
+              platform={platform}
+              active={platformActive(platform.id, settings.platforms[platform.id])}
+              dark={dark}
+              onOpen={() => onOpenPlatform(platform.id)}
+              onSettings={() => onOpenSettings(platform.id)}
+            />
+          ))}
         </View>
       </ScrollView>
     </SafeAreaView>
