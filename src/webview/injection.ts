@@ -248,6 +248,45 @@ const browserSource = String.raw`
     }
   }
 
+  function applyRegularRule(rule, textEntries, passTag) {
+    if (!enabled(rule.setting) || !scopeMatches(rule.scope)) return;
+    if (rule.selectors) {
+      for (var selectorIndex = 0; selectorIndex < rule.selectors.length; selectorIndex += 1) {
+        var elements;
+        try {
+          elements = document.querySelectorAll(rule.selectors[selectorIndex]);
+        } catch (error) {
+          continue;
+        }
+        for (var elementIndex = 0; elementIndex < elements.length; elementIndex += 1) {
+          var element = elements[elementIndex];
+          if (rule.has) {
+            try {
+              if (!element.querySelector(rule.has)) continue;
+            } catch (error) {
+              continue;
+            }
+          }
+          if (rule.notHas) {
+            try {
+              if (element.querySelector(rule.notHas)) continue;
+            } catch (error) {
+              continue;
+            }
+          }
+          hideElement(targetFor(element, rule), rule.id, passTag);
+        }
+      }
+    }
+    if (rule.textPatterns) {
+      for (var nodeIndex = 0; nodeIndex < textEntries.length; nodeIndex += 1) {
+        var entry = textEntries[nodeIndex];
+        if (!matchesAny(entry.text, rule.textPatterns)) continue;
+        hideElement(targetFor(entry.parent, rule), rule.id, passTag);
+      }
+    }
+  }
+
 `;
 
 export function createInjectionSource(
