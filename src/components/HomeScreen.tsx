@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -77,7 +78,14 @@ export function HomeScreen({
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <View>
-            <Text style={[styles.title, { color: palette.text }]}>SocialLite</Text>
+            <View style={styles.brandRow}>
+              <Image
+                source={require('../../assets/icon.png')}
+                style={[styles.brandLogo, { borderColor: palette.separator }]}
+                accessibilityIgnoresInvertColors
+              />
+              <Text style={[styles.title, { color: palette.text }]}>SocialLite</Text>
+            </View>
             <Text style={[styles.subtitle, { color: palette.secondaryText }]}>
               Friends only. Fewer endless feeds.
             </Text>
@@ -140,9 +148,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 26,
   },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  brandLogo: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
   title: {
-    fontSize: 34,
-    lineHeight: 40,
+    fontSize: 32,
+    lineHeight: 38,
     fontWeight: '800',
     letterSpacing: -1,
   },
