@@ -33,6 +33,26 @@ export const x: PlatformDefinition = {
       mode: 'default-tab',
       tabText: 'Following',
     },
+    {
+      id: 'x-trends',
+      setting: 'hideTrends',
+      selectors: ['a[href*="/search/?q=Trending"]'],
+      textPatterns: ['^Trending$', '^Trends for you$'],
+      container: 'section, [role="region"], [role="listitem"], li',
+    },
+    {
+      id: 'x-who-to-follow',
+      setting: 'hideWhoToFollow',
+      textPatterns: ['^Who to follow$', '^Who to follow:'],
+      container: 'section, [role="region"], [role="listitem"], li',
+    },
+    {
+      id: 'x-promoted',
+      setting: 'blockPromoted',
+      selectors: ['[data-testid="promoted"]', 'a[href*="/advertiser/"]'],
+      textPatterns: ['^Promoted$'],
+      container: 'article, [role="article"], li',
+    },
   ],
   routes: [],
 };
