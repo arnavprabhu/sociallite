@@ -65,7 +65,9 @@ export default function App() {
     setSettings((previous) => ({ ...previous, debugOverlay: value }));
   }, []);
 
-  const toggleDarkMode = useCallback((_value: boolean) => undefined, []);
+  const toggleDarkMode = useCallback((value: boolean) => {
+    setSettings((previous) => ({ ...previous, darkMode: value }));
+  }, []);
 
   const openPlatform = useCallback((platformId: PlatformId) => {
     setActivePlatform(platformId);
