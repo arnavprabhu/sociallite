@@ -813,8 +813,8 @@ const browserSource = String.raw`
       if (infiniteRule.mode === 'infinite-scroll') applyInfiniteScroll(infiniteRule, textEntries, passTag);
     }
 
-  var APP_UPSELL_TEXT_RE = /((use|get|open|install|download|try|switch to|continue (?:in|on))\s+(?:the\s+)?(?:instagram|youtube|linkedin|x)?\s*app\b|\bopen instagram\b|\binstall instagram\b|\bget the full experience\b|\bsee more in the app\b|\bbest experienced in the app\b|\bopen in the app\b)/i;
-  var APP_UPSELL_BTN_RE = /^(use the app|open app|open in app|get the app|install app|install instagram|use the instagram app|get the instagram app|switch to the app|continue in app|continue in the app|open instagram|get instagram|download the app)$/i;
+  var APP_UPSELL_TEXT_RE = /((use|get|open|install|download|try|switch to|continue (?:in|on))\s+(?:the\s+)?(?:instagram|youtube|linkedin|x)?\s*app\b|\bopen instagram\b|\binstall instagram\b|\bget the full (?:linkedin )?experience\b|\bsee more in the app\b|\bbest experienced in the app\b|\bopen in the app\b)/i;
+  var APP_UPSELL_BTN_RE = /^(use the app|try the app|open app|open in app|get the app|install app|install instagram|use the instagram app|get the instagram app|switch to the app|continue in app|continue in the app|open instagram|get instagram|download the app)$/i;
   var APP_UPSELL_DISMISS_RE = /^(not now|continue on web|stay on web|continue in browser|no thanks|maybe later|dismiss|close)$/i;
 
   function isAppStoreLink(el) {
@@ -904,6 +904,7 @@ const browserSource = String.raw`
 
       var cur = ctrl;
       var banner = null;
+      var inlineUpsell = null;
       var hitSiteChrome = false;
       for (var up = 0; up < 7 && cur && cur !== document.body && cur !== document.documentElement; up += 1) {
         if (isSiteChrome(cur)) {
@@ -911,6 +912,16 @@ const browserSource = String.raw`
           break;
         }
         if (cur.tagName === 'MAIN' || cur.tagName === 'NAV') break;
+        if (cur.querySelector && cur.querySelector('[role="listitem"], article')) break;
+        var curText = String(cur.textContent || '').replace(/\s+/g, ' ').trim();
+        if (curText.length <= 160 && APP_UPSELL_TEXT_RE.test(curText)) {
+          try {
+            var curRect = cur.getBoundingClientRect();
+            if (curRect.height < 260) {
+              inlineUpsell = cur;
+            }
+          } catch (error) { /* ignore */ }
+        }
         try {
           var cs = window.getComputedStyle(cur);
           if (cs && (cs.position === 'fixed' || cs.position === 'sticky')) {
@@ -927,6 +938,8 @@ const browserSource = String.raw`
       }
       if (banner) {
         hideElement(banner, 'app-upsell-banner', passTag);
+      } else if (inlineUpsell) {
+        hideElement(inlineUpsell, 'app-upsell-banner', passTag);
       } else if (hitSiteChrome || isAppStoreLink(ctrl)) {
         hideElement(ctrl, 'app-upsell-link', passTag);
       }

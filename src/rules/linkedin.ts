@@ -13,9 +13,9 @@ export const linkedin: PlatformDefinition = {
     hidePeopleYouMayKnow: true,
   },
   settings: [
-    { key: 'blockPromoted', label: 'Block promoted posts', info: 'Hides posts explicitly marked Promoted.', section: 'blocking' },
-    { key: 'blockSuggestedPosts', label: 'Block suggested posts', info: 'Hides suggested and recommended posts.', section: 'blocking' },
-    { key: 'hidePeopleYouMayKnow', label: 'Hide People you may know', info: 'Hides connection recommendation modules.', section: 'blocking' },
+    { key: 'blockPromoted', label: 'Block promoted posts', info: 'Hides posts explicitly marked Promoted or Sponsored.', section: 'blocking' },
+    { key: 'blockSuggestedPosts', label: 'Block suggested posts', info: 'Hides suggested and recommended posts in your feed.', section: 'blocking' },
+    { key: 'hidePeopleYouMayKnow', label: 'Hide People you may know', info: 'Hides People you may know and suggestion modules on Feed and My Network.', section: 'blocking' },
   ],
   rules: [
     {
@@ -23,18 +23,29 @@ export const linkedin: PlatformDefinition = {
       setting: 'blockPromoted',
       selectors: ['[data-test-id="promoted"]', 'a[href*="/ads/"]'],
       textPatterns: ['^Promoted$', '^Sponsored$'],
-      container: 'article, [role="article"], li, div[data-test-id]',
+      container: '[role="listitem"], article, [role="article"], li, div[data-test-id]',
     },
     {
       id: 'linkedin-suggested',
       setting: 'blockSuggestedPosts',
-      textPatterns: ['^Suggested for you$', '^Suggested$', '^Recommended for you$', '^Because you follow'],
-      container: 'article, [role="article"], li, section',
+      textPatterns: [
+        '^Suggested for you$',
+        '^Suggested$',
+        '^Recommended for you$',
+        '^Because you follow',
+        '^Add to your feed$',
+      ],
+      container: '[role="listitem"], article, [role="article"], li, section',
     },
     {
       id: 'linkedin-people',
       setting: 'hidePeopleYouMayKnow',
-      textPatterns: ['^People you may know$', '^People You May Know$'],
+      textPatterns: [
+        '^People you may know\\b',
+        '^More suggestions for you$',
+        '^Pages you may like\\b',
+        '^Newsletters you may like\\b',
+      ],
       container: 'section, [role="region"], [role="listitem"], li',
     },
   ],
