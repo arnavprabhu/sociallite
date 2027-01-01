@@ -153,6 +153,18 @@ export const instagram: PlatformDefinition = {
       scope: 'home',
       mode: 'hide-feed',
     },
+    {
+      id: 'instagram-feed-end',
+      setting: 'blockSuggestedPosts',
+      scope: 'home',
+      mode: 'end-feed',
+      endMarkers: [
+        "^You're all caught up$",
+        "^You’re all caught up$",
+        "^You've seen all new posts from the past 3 days$",
+        "^You’ve seen all new posts from the past 3 days$",
+      ],
+    },
   ],
   routes: [],
 };
