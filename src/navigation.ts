@@ -64,3 +64,55 @@ export function isBlockedScheme(targetUrl: string): boolean {
   return true;
 }
 
+export interface NavigationGuardState {
+  currentUrl: string;
+  allowedDmReelPath: string | null;
+}
+
+export function createNavigationGuardState(initialUrl: string): NavigationGuardState {
+  return {
+    currentUrl: initialUrl,
+    allowedDmReelPath: null,
+  };
+}
+
+/**
+ * Returns true when a request should be stopped. The current URL (and any
+ * currently authorized DM-opened single reel path) is needed for the one
+ * exception: an individual /reel/ link opened from a DM thread.
+ */
+export function shouldBlockNavigation(
+  platform: PlatformDefinition,
+  targetUrl: string,
+  currentUrl: string,
+  settings: PlatformSettings,
+  allowedDmReelPath: string | null = null,
+): boolean {
+  if (isBlockedScheme(targetUrl)) return true;
+
+  const target = parseUrl(targetUrl, currentUrl || platform.url);
+  if (!target || (target.protocol !== 'https:' && target.protocol !== 'http:')) {
+    return false;
+  }
+  if (!isPlatformUrl(platform, target)) return false;
+
+  const current = parseUrl(currentUrl, platform.url);
+  const currentPath = current?.pathname || '/';
+  const targetPath = target.pathname;
+  const normalizedTargetPath = normalizePathname(targetPath);
+
+  for (const rule of platform.routes) {
+    if (!isEnabled(settings, rule.setting) || !routeMatches(rule, targetPath)) continue;
+    if (rule.allowDmReel && /^\/reel(?:\/|$)/.test(targetPath)) {
+      const fromDm = /^\/direct(?:\/|$)/.test(currentPath);
+      const sameAuthorizedReel =
+        allowedDmReelPath !== null && normalizedTargetPath === normalizePathname(allowedDmReelPath);
+      if (fromDm || sameAuthorizedReel) {
+        continue;
+      }
+    }
+    return true;
+  }
+  return false;
+}
+
