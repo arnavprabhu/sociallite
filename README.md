@@ -78,3 +78,50 @@ This is necessarily heuristic: a site can use a different marker, a custom scrol
 
 A rule can use `selectors`, `textPatterns`, `container`, `has`, `scope`, and a `mode`. Special modes are `favorites-only`, `hide-feed`, `end-feed`, `infinite-scroll`, `autoplay`, and `default-tab`.
 
+## Toggle inventory and verification
+
+**Status key:** `Fixture ✓` means a representative DOM test passed; `Route ✓` means the pure navigation-policy test passed; `Partial` means only part of the behavior was tested. **No toggle has been verified against an authenticated live site in this environment.** Live verification requires a phone, a real site session, and current site HTML.
+
+| Platform | Toggle | Default | Local verification |
+| --- | --- | --- | --- |
+| Instagram | Block Reels | ON | Fixture + Route ✓; live not verified |
+| Instagram | Block Post Search | ON | Fixture + Route ✓; live not verified |
+| Instagram | Hide reposts | OFF | Fixture ✓; live not verified |
+| Instagram | Hide AI-labelled posts | OFF | Fixture ✓; live not verified |
+| Instagram | Favorites | OFF | Fixture ✓ with manual usernames; live not verified |
+| Instagram | Hide single-video posts | OFF | Fixture ✓; live not verified |
+| Instagram | Block Ads | ON | Fixture ✓; live not verified |
+| Instagram | Block Suggested Posts | ON | Fixture + feed-end ✓; live not verified |
+| Instagram | Block story ads | ON | Fixture ✓; live not verified |
+| Instagram | Hide comments | OFF | Fixture ✓; live not verified |
+| Instagram | Hide stories | OFF | Fixture + Route ✓; live not verified |
+| Instagram | Hide saved posts | OFF | Fixture + Route ✓; live not verified |
+| Instagram | Hide feed | OFF | Fixture + DM-scope ✓; live not verified |
+| YouTube | Block Shorts | ON | Fixture + Route ✓; live not verified |
+| YouTube | Hide home recommendations | ON | Fixture + Subscriptions scope ✓; live not verified |
+| YouTube | Block autoplay-next | ON | Partial: autoplay attribute fixture ✓; ended-handler/live not verified |
+| YouTube | Hide end-screen suggestions | ON | Fixture ✓; live not verified |
+| YouTube | Block ads | ON | Fixture ✓; live not verified |
+| X | Hide For You | ON | Partial: tab fixture ✓; Following default/live not verified |
+| X | Hide trends | ON | Fixture ✓; live not verified |
+| X | Hide Who to follow | ON | Fixture ✓; live not verified |
+| X | Block promoted posts | ON | Fixture ✓; live not verified |
+| TikTok | Hide For You | ON | Partial: tab + Route fixture ✓; Following default/live not verified |
+| TikTok | Block endless scroll | ON | Partial: loading-placeholder fixture ✓; observer/live not verified |
+| Facebook | Hide Reels/Watch | ON | Fixture + Route ✓; live not verified |
+| Facebook | Block suggested posts | ON | Fixture ✓; live not verified |
+| Facebook | Hide Marketplace nudges | ON | Fixture ✓; live not verified |
+| Facebook | Block sponsored posts | ON | Fixture ✓; live not verified |
+| LinkedIn | Block promoted posts | ON | Fixture ✓; live not verified |
+| LinkedIn | Block suggested posts | ON | Fixture ✓; live not verified |
+| LinkedIn | Hide People you may know | ON | Fixture ✓; live not verified |
+| Snapchat | Hide Spotlight | ON | Fixture + Route ✓; live not verified |
+| Snapchat | Hide Discover | ON | Fixture + Route ✓; live not verified |
+| Reddit | Hide Popular/All | ON | Fixture + Route ✓; live not verified |
+| Reddit | Hide recommended posts | ON | Fixture ✓; live not verified |
+| Reddit | Subscriptions only | ON | Partial: recommended-item fixture ✓; actual subscription feed/live not verified |
+| Reddit | Block promoted posts | ON | Fixture ✓; live not verified |
+| Global | Debug overlay | OFF | Fixture ✓; live WebView not verified |
+
+Instagram's **Favorites** list is an additional local text field, not a toggle. Add usernames without `@` or with `@`; duplicates are ignored. The app does not automatically scrape your following list.
+
