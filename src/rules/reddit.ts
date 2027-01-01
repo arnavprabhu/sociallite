@@ -38,6 +38,20 @@ export const reddit: PlatformDefinition = {
       textPatterns: ['^Popular$', '^All$'],
       container: 'nav li, [role="navigation"] li, [role="tab"], [role="tablist"] [role="tab"]',
     },
+    {
+      id: 'reddit-recommended',
+      setting: 'hideRecommendedPosts',
+      textPatterns: ['^Recommended$', '^Recommended for you$', '^Recommended posts$'],
+      container: 'shreddit-post, article, [role="article"], li, section',
+    },
+    {
+      id: 'reddit-subscriptions-only',
+      setting: 'subscriptionsOnly',
+      selectors: ['shreddit-post[recommendation-source]', 'shreddit-post[is-suggested]'],
+      textPatterns: ['^Because you visited', '^Similar to r/', '^Popular near you$', '^Join$'],
+      container: 'shreddit-post, article, [role="article"], li',
+      scope: 'home',
+    },
   ],
   routes: [
     { pattern: '^/popular(?:/|$)', setting: 'hidePopularAll' },
