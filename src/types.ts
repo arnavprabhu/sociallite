@@ -2,7 +2,6 @@ export const PLATFORM_IDS = [
   'instagram',
   'youtube',
   'x',
-  'facebook',
   'linkedin',
   'snapchat',
   'reddit',

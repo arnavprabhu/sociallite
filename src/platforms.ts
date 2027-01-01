@@ -1,4 +1,3 @@
-import { facebook } from './rules/facebook';
 import { instagram } from './rules/instagram';
 import { linkedin } from './rules/linkedin';
 import { reddit } from './rules/reddit';
@@ -11,7 +10,6 @@ export const PLATFORMS: readonly PlatformDefinition[] = [
   instagram,
   youtube,
   x,
-  facebook,
   linkedin,
   snapchat,
   reddit,

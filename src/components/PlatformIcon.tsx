@@ -35,13 +35,6 @@ export function PlatformIcon({ platformId, size = 64, accent }: PlatformIconProp
           <Path d="M17 15 L47 49 M47 15 L17 49" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
         </Svg>
       );
-    case 'facebook':
-      return (
-        <Svg {...common}>
-          <Circle cx="32" cy="32" r="28" fill={accent} />
-          <Path d="M37 53 V35 H45 L47 27 H37 V23 C37 20 39 19 42 19 H47 V11 H39 C31 11 29 17 29 24 V27 H23 V35 H29 V53 Z" fill="#FFFFFF" />
-        </Svg>
-      );
     case 'linkedin':
       return (
         <Svg {...common}>
