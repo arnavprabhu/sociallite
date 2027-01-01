@@ -172,7 +172,8 @@ export const instagram: PlatformDefinition = {
     { pattern: '^/reel(?:/|$)', setting: 'blockReels', allowDmReel: true },
     // Block Explore post grid while allowing /explore/search/ for account search.
     { pattern: '^/explore(?!/search(?:/|$))(?:/|$)', setting: 'blockPostSearch' },
-    { pattern: '^/saved(?:/|$)', setting: 'hideSavedPosts' },
+    // Covers both /saved/ and /{username}/saved/.
+    { pattern: '^(?:/[^/]+)?/saved(?:/|$)', setting: 'hideSavedPosts' },
     { pattern: '^/stories(?:/|$)', setting: 'hideStories' },
   ],
 };
