@@ -41,3 +41,26 @@ function routeMatches(rule: RouteRule, pathname: string): boolean {
   }
 }
 
+/**
+ * Blocks custom native-app deep links (instagram://, tiktok://, intent://,
+ * itms-apps://, etc.) so mobile sites cannot hijack the WebView into opening
+ * the native app or app store. Standard web and WebView-internal schemes remain
+ * allowed.
+ */
+export function isBlockedScheme(targetUrl: string): boolean {
+  if (!targetUrl || targetUrl === 'about:blank') return false;
+  const parsed = parseUrl(targetUrl);
+  if (!parsed) return false;
+  const protocol = parsed.protocol.toLowerCase();
+  if (
+    protocol === 'https:' ||
+    protocol === 'http:' ||
+    protocol === 'about:' ||
+    protocol === 'data:' ||
+    protocol === 'blob:'
+  ) {
+    return false;
+  }
+  return true;
+}
+
