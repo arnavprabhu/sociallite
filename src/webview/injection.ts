@@ -542,6 +542,44 @@ const browserSource = String.raw`
   window.addEventListener('message', receiveMessage);
   document.addEventListener('message', receiveMessage);
 
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (target && target.nodeType !== 1) target = target.parentElement;
+    if (!target || !target.closest) return;
+    var anchor = target.closest('a[href]');
+    if (!anchor) return;
+    var href = anchor.getAttribute('href');
+    if (!href || /^(javascript|mailto|tel):/i.test(href)) return;
+    var url = parseUrl(anchor.href || href);
+    if (url && isBlockedUrl(url.href)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (url) {
+      updateDmReelAuthorization(url.href, window.location.href);
+    }
+  }, true);
+
+  document.addEventListener('ended', function (event) {
+    if (enabled('blockAutoplay') && event.target && event.target.tagName === 'VIDEO') {
+      event.stopImmediatePropagation();
+    }
+  }, true);
+
+  document.addEventListener('scroll', function (event) {
+    if (!isHome()) return;
+    if (!state.feedEnded && !enabled('blockEndlessScroll')) return;
+    var target = event.target;
+    var nearBottom = false;
+    if (!target || target === document || target === document.documentElement || target === document.body) {
+      nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+    } else if (typeof target.scrollTop === 'number' && typeof target.clientHeight === 'number' && typeof target.scrollHeight === 'number') {
+      nearBottom = target.scrollTop + target.clientHeight >= target.scrollHeight - 80;
+    }
+    if (nearBottom) event.stopImmediatePropagation();
+  }, true);
+
 `;
 
 export function createInjectionSource(
