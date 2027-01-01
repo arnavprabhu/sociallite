@@ -158,8 +158,32 @@ export function FilteredWebView({
     }
   }, [platform]);
 
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (canGoBackRef.current) {
+        webviewRef.current?.goBack();
+      } else {
+        onClose();
+      }
+      return true;
+    });
+    return () => subscription.remove();
+  }, [onClose]);
+
+  const controlStyle = dark ? styles.controlDark : styles.controlLight;
+
   return (
-    <View style={[styles.container, { backgroundColor: palette.background }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: palette.background,
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+        },
+      ]}
+    >
       <TypedWebView
         ref={webviewRef}
         source={source}
