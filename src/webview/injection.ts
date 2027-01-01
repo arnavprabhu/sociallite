@@ -212,6 +212,22 @@ const browserSource = String.raw`
     }
   }
 
+  function updateRebalance() {
+    var existing = document.querySelectorAll('[data-sociallite-rebalance]');
+    for (var index = 0; index < existing.length; index += 1) {
+      existing[index].removeAttribute('data-sociallite-rebalance');
+    }
+    if (config.platformId !== 'instagram' || !enabled('blockReels')) return;
+
+    var hiddenNavItems = document.querySelectorAll('[data-sociallite-hidden="instagram-reels-navigation"]');
+    for (var itemIndex = 0; itemIndex < hiddenNavItems.length; itemIndex += 1) {
+      var parent = hiddenNavItems[itemIndex].parentElement;
+      if (parent && parent !== document.body && parent !== document.documentElement) {
+        parent.setAttribute('data-sociallite-rebalance', 'true');
+      }
+    }
+  }
+
 `;
 
 export function createInjectionSource(
