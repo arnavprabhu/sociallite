@@ -25,7 +25,7 @@ export const youtube: PlatformDefinition = {
     {
       id: 'youtube-shorts-shelves',
       setting: 'blockShorts',
-      selectors: ['ytm-reel-shelf-renderer', 'reel-shelf-renderer', 'ytd-reel-shelf-renderer'],
+      selectors: ['ytd-reel-shelf-renderer'],
     },
     {
       id: 'youtube-shorts-sections',
@@ -57,6 +57,33 @@ export const youtube: PlatformDefinition = {
       setting: 'blockAutoplay',
       selectors: ['video'],
       mode: 'autoplay',
+    },
+    {
+      id: 'youtube-end-screen',
+      setting: 'hideEndScreenSuggestions',
+      selectors: [
+        'ytm-autonav-bar',
+        '.ytp-ce-element',
+        '.ytp-endscreen-content',
+        'ytd-end-screen',
+        'ytd-watch-next-end-screen-renderer',
+        '[aria-label*="Up next" i]',
+      ],
+      textPatterns: ['^Up next$', '^Watch next$'],
+      container: 'ytm-autonav-bar, ytd-end-screen, ytd-watch-next-end-screen-renderer, section',
+    },
+    {
+      id: 'youtube-ads',
+      setting: 'blockAds',
+      selectors: [
+        'ytm-ad-slot-renderer',
+        'ytm-promoted-sparkles-web-renderer',
+        'ytm-promoted-video-renderer',
+        'ytd-ad-slot-renderer',
+        'ytd-promoted-video-renderer',
+      ],
+      textPatterns: ['^Sponsored$', '^Ad$'],
+      container: 'ytm-ad-slot-renderer, ytm-promoted-sparkles-web-renderer, ytd-ad-slot-renderer, ytd-promoted-video-renderer, article',
     },
   ],
   routes: [
