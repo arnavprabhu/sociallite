@@ -80,9 +80,12 @@ const browserSource = String.raw`
 
   var SINGLE_REEL_RE = /^(?:\/[^/]+)?\/reel(?:\/|$)/;
 
+  var APP_STORE_HOST_RE = /^(apps\.apple\.com|itunes\.apple\.com|play\.google\.com|market\.android\.com)$/i;
+
   function isBlockedUrl(targetUrl, currentUrl) {
     var target = parseUrl(targetUrl, currentUrl || window.location.href);
     if (!target || (target.protocol !== 'https:' && target.protocol !== 'http:')) return false;
+    if (APP_STORE_HOST_RE.test(target.hostname)) return true;
     if (!sameSite(target)) return false;
     var current = parseUrl(currentUrl || window.location.href);
     var currentPath = current ? current.pathname : pathNow();
@@ -748,26 +751,115 @@ const browserSource = String.raw`
       if (infiniteRule.mode === 'infinite-scroll') applyInfiniteScroll(infiniteRule, textEntries, passTag);
     }
 
-    // Also hide Instagram's fixed "Use the app" bottom banner that pushes native app installs.
-    if (config.platformId === 'instagram') {
-      var buttons = document.querySelectorAll('button, a');
-      for (var b = 0; b < buttons.length; b += 1) {
-        var btnText = String(buttons[b].textContent || '').trim();
-        if (!/^Use the app$/i.test(btnText)) continue;
-        var cur = buttons[b];
-        for (var up = 0; up < 5 && cur && cur !== document.body; up += 1) {
-          try {
-            if (window.getComputedStyle(cur).position === 'fixed') {
-              hideElement(cur, 'instagram-app-nudge', passTag);
-              break;
-            }
-          } catch (error) {
-            break;
-          }
-          cur = cur.parentElement;
+  var APP_UPSELL_TEXT_RE = /((use|get|open|install|download|try|switch to|continue (?:in|on))\s+(?:the\s+)?(?:instagram|youtube|tiktok|facebook|reddit|snapchat|linkedin|x)?\s*app\b|\bopen instagram\b|\binstall instagram\b|\bget the full experience\b|\bsee more in the app\b|\bbest experienced in the app\b|\bopen in the app\b)/i;
+  var APP_UPSELL_BTN_RE = /^(use the app|open app|open in app|get the app|install app|install instagram|use the instagram app|get the instagram app|switch to the app|continue in app|continue in the app|open instagram|get instagram|download the app)$/i;
+  var APP_UPSELL_DISMISS_RE = /^(not now|continue on web|stay on web|continue in browser|no thanks|maybe later|dismiss|close)$/i;
+
+  function isAppStoreLink(el) {
+    var href = el && el.getAttribute ? String(el.getAttribute('href') || '') : '';
+    if (!href) return false;
+    if (/^(instagram|itms-apps|itms-appss|market|intent):/i.test(href)) return true;
+    return /apps\.apple\.com|itunes\.apple\.com|play\.google\.com|instagram\.com\/download/i.test(href);
+  }
+
+  function isBottomNavBar(el) {
+    if (!el || !el.querySelector) return false;
+    return !!(el.querySelector('a[href="/direct/inbox/"]') || el.querySelector('a[href="/"]'));
+  }
+
+  function suppressAppUpsells(passTag) {
+    // 1. Auto-dismiss and hide "Install / Use the Instagram app" modal dialogs & bottom sheets.
+    var dialogs = document.querySelectorAll('[role="dialog"], [aria-modal="true"]');
+    for (var d = 0; d < dialogs.length; d += 1) {
+      var dialog = dialogs[d];
+      if (!dialog || (dialog.closest && dialog.closest('#sociallite-debug-overlay'))) continue;
+      // Never touch login, 2FA, or post/DM composer dialogs.
+      if (dialog.querySelector('input[type="password"], input[name="username"], textarea')) continue;
+
+      var dialogText = String(dialog.textContent || '').replace(/\s+/g, ' ').trim();
+      var hasStoreLink = false;
+      var dialogLinks = dialog.querySelectorAll('a[href]');
+      for (var dl = 0; dl < dialogLinks.length; dl += 1) {
+        if (isAppStoreLink(dialogLinks[dl])) {
+          hasStoreLink = true;
+          break;
         }
       }
+      if (!hasStoreLink && !APP_UPSELL_TEXT_RE.test(dialogText)) continue;
+
+      // Click "Not now" / "Continue on web" / Close once so React cleanly unlocks body scroll.
+      var actions = dialog.querySelectorAll('button, [role="button"], a');
+      for (var a = 0; a < actions.length; a += 1) {
+        var action = actions[a];
+        var label = String(action.textContent || '').replace(/\s+/g, ' ').trim();
+        var aria = String(action.getAttribute('aria-label') || '').trim();
+        if (APP_UPSELL_DISMISS_RE.test(label) || /^close$/i.test(aria)) {
+          if (!action.hasAttribute('data-sociallite-dismissed')) {
+            action.setAttribute('data-sociallite-dismissed', 'true');
+            try { action.click(); } catch (error) { /* ignore */ }
+          }
+          break;
+        }
+      }
+
+      // Also hide the dialog (and its fixed backdrop wrapper if it only wraps this dialog).
+      var hideTarget = dialog;
+      var parent = dialog.parentElement;
+      if (parent && parent !== document.body && parent !== document.documentElement && parent.children.length <= 2) {
+        try {
+          var pcs = window.getComputedStyle(parent);
+          if (pcs && (pcs.position === 'fixed' || pcs.position === 'absolute') && !isBottomNavBar(parent)) {
+            hideTarget = parent;
+          }
+        } catch (error) { /* ignore */ }
+      }
+      hideElement(hideTarget, 'app-upsell-modal', passTag);
+      if (document.body && document.body.style.overflow === 'hidden') {
+        document.body.style.removeProperty('overflow');
+      }
+      if (document.documentElement && document.documentElement.style.overflow === 'hidden') {
+        document.documentElement.style.removeProperty('overflow');
+      }
     }
+
+    // 2. Hide fixed/sticky "Use the app" / "Open app" / "Install Instagram" banners.
+    var controls = document.querySelectorAll('button, a, [role="button"]');
+    for (var b = 0; b < controls.length; b += 1) {
+      var ctrl = controls[b];
+      if (!ctrl || (ctrl.closest && ctrl.closest('#sociallite-debug-overlay'))) continue;
+      if (ctrl.closest && ctrl.closest('article')) continue;
+      var btnText = String(ctrl.textContent || '').replace(/\s+/g, ' ').trim();
+      var matchesBtn = APP_UPSELL_BTN_RE.test(btnText) || isAppStoreLink(ctrl);
+      if (!matchesBtn) continue;
+
+      var cur = ctrl;
+      var banner = null;
+      for (var up = 0; up < 7 && cur && cur !== document.body && cur !== document.documentElement; up += 1) {
+        if (isBottomNavBar(cur)) break;
+        if (cur.tagName === 'MAIN' || cur.tagName === 'NAV') break;
+        try {
+          var cs = window.getComputedStyle(cur);
+          if (cs && (cs.position === 'fixed' || cs.position === 'sticky')) {
+            var rect = cur.getBoundingClientRect();
+            if (rect.height === 0 || rect.height < 260) {
+              banner = cur;
+            }
+            break;
+          }
+        } catch (error) {
+          break;
+        }
+        cur = cur.parentElement;
+      }
+      if (banner) {
+        hideElement(banner, 'app-upsell-banner', passTag);
+      } else if (isAppStoreLink(ctrl)) {
+        hideElement(ctrl, 'app-upsell-link', passTag);
+      }
+    }
+  }
+
+    suppressAppUpsells(passTag);
 
     restoreStaleHidden(passTag);
     updateRebalance();

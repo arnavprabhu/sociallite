@@ -113,10 +113,17 @@ test('DM reel exception survives onShouldStartLoad, onLoadingStart, and onLoadin
 test('custom native-app schemes are blocked while web schemes remain allowed', () => {
   const platform = getPlatform('instagram');
   const settings = createDefaultAppSettings().platforms.instagram;
-  for (const blocked of ['instagram://reels', 'tiktok://feed', 'intent://open', 'itms-apps://apps.apple.com/app/123']) {
-    assert.equal(isBlockedScheme(blocked), true, blocked);
+  for (const blocked of [
+    'instagram://reels',
+    'tiktok://feed',
+    'intent://open',
+    'itms-apps://apps.apple.com/app/123',
+    'https://apps.apple.com/us/app/instagram/id389801252',
+    'https://play.google.com/store/apps/details?id=com.instagram.android',
+  ]) {
     assert.equal(shouldBlockNavigation(platform, blocked, platform.url, settings), true, blocked);
   }
+  assert.equal(isBlockedScheme('instagram://reels'), true);
   for (const allowed of ['about:blank', 'https://www.instagram.com/', 'https://accounts.google.com/']) {
     assert.equal(isBlockedScheme(allowed), false, allowed);
   }

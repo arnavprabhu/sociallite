@@ -78,6 +78,17 @@ export function createNavigationGuardState(initialUrl: string): NavigationGuardS
   };
 }
 
+const APP_STORE_HOSTS = new Set([
+  'apps.apple.com',
+  'itunes.apple.com',
+  'play.google.com',
+  'market.android.com',
+]);
+
+export function isAppStoreUrl(url: URL): boolean {
+  return APP_STORE_HOSTS.has(url.hostname.toLowerCase());
+}
+
 /**
  * Returns true when a request should be stopped. The current URL (and any
  * currently authorized DM-opened single reel path) is needed for the one
@@ -96,6 +107,7 @@ export function shouldBlockNavigation(
   if (!target || (target.protocol !== 'https:' && target.protocol !== 'http:')) {
     return false;
   }
+  if (isAppStoreUrl(target)) return true;
   if (!isPlatformUrl(platform, target)) return false;
 
   const current = parseUrl(currentUrl, platform.url);

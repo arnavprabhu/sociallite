@@ -263,6 +263,46 @@ test('Instagram profile bio external l.instagram.com link is not hidden as an ad
   dom.window.close();
 });
 
+test('Instagram app-install modals and fixed banners are auto-dismissed and hidden without touching login dialogs', () => {
+  const platform = getPlatform('instagram');
+  const dom = new JSDOM(`
+    <html><body style="overflow:hidden">
+      <div id="upsell-backdrop" style="position:fixed">
+        <div id="upsell-dialog" role="dialog" aria-modal="true">
+          <h2>Use the Instagram app</h2>
+          <p>Get the full experience in the app.</p>
+          <a href="https://apps.apple.com/app/instagram/id389801252">Open app</a>
+          <button id="not-now-btn">Not now</button>
+        </div>
+      </div>
+      <div id="top-banner" style="position:fixed">
+        <span>Instagram</span>
+        <button id="open-app-btn">Open app</button>
+      </div>
+      <div id="login-dialog" role="dialog" aria-modal="true">
+        <input type="password" name="password" />
+        <button>Log in</button>
+      </div>
+    </body></html>
+  `, { url: platform.url, runScripts: 'outside-only', pretendToBeVisual: true });
+
+  let dismissed = false;
+  dom.window.document.getElementById('not-now-btn')?.addEventListener('click', () => {
+    dismissed = true;
+  });
+  (dom.window as any).ReactNativeWebView = { postMessage: () => undefined };
+  dom.window.eval(createInjectionSource(platform, defaults(platform), false));
+  (dom.window as any).__socialLiteApply();
+
+  const document = dom.window.document;
+  assert.equal(dismissed, true);
+  assert.equal(displayOf(document.getElementById('upsell-backdrop')), 'none');
+  assert.equal(displayOf(document.getElementById('top-banner')), 'none');
+  assert.equal(document.body.style.overflow, '');
+  assert.notEqual(displayOf(document.getElementById('login-dialog')), 'none');
+  dom.window.close();
+});
+
 test('YouTube mobile ytm-* rules cover Shorts, recommendations, autoplay ended-suppression, end screens, and ads', () => {
   const platform = getPlatform('youtube');
   const dom = runFixture(platform, `
