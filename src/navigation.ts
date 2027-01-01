@@ -116,3 +116,69 @@ export function shouldBlockNavigation(
   return false;
 }
 
+export interface NavigationDecision {
+  blocked: boolean;
+  fallbackUrl: string;
+  nextState: NavigationGuardState;
+}
+
+/**
+ * Evaluates a navigation event against the guard state and returns the updated
+ * state. Preserves an authorized single-reel exemption across onLoadingStart /
+ * onLoadingFinish for the same reel, while expiring it as soon as the user
+ * navigates elsewhere or attempts to open another reel.
+ */
+export function evaluateNavigation(
+  platform: PlatformDefinition,
+  targetUrl: string,
+  state: NavigationGuardState,
+  settings: PlatformSettings,
+  commitUrl: boolean,
+): NavigationDecision {
+  const blocked = shouldBlockNavigation(
+    platform,
+    targetUrl,
+    state.currentUrl,
+    settings,
+    state.allowedDmReelPath,
+  );
+
+  if (blocked) {
+    const fallbackUrl =
+      state.currentUrl && state.currentUrl !== targetUrl ? state.currentUrl : platform.url;
+    return {
+      blocked: true,
+      fallbackUrl,
+      nextState: state,
+    };
+  }
+
+  const target = parseUrl(targetUrl, state.currentUrl || platform.url);
+  const current = parseUrl(state.currentUrl, platform.url);
+  let nextAllowedDmReelPath = state.allowedDmReelPath;
+
+  if (target && isPlatformUrl(platform, target)) {
+    const targetPath = target.pathname;
+    const normalizedTarget = normalizePathname(targetPath);
+    const currentPath = current?.pathname || '/';
+    if (/^\/reel(?:\/|$)/.test(targetPath)) {
+      if (/^\/direct(?:\/|$)/.test(currentPath) ||
+          (state.allowedDmReelPath !== null && normalizedTarget === normalizePathname(state.allowedDmReelPath))) {
+        nextAllowedDmReelPath = normalizedTarget;
+      }
+    } else if (commitUrl) {
+      nextAllowedDmReelPath = null;
+    }
+  } else if (commitUrl) {
+    nextAllowedDmReelPath = null;
+  }
+
+  return {
+    blocked: false,
+    fallbackUrl: state.currentUrl || platform.url,
+    nextState: {
+      currentUrl: commitUrl && targetUrl && targetUrl !== 'about:blank' ? targetUrl : state.currentUrl,
+      allowedDmReelPath: nextAllowedDmReelPath,
+    },
+  };
+}
