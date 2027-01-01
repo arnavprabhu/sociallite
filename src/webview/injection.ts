@@ -649,6 +649,41 @@ const browserSource = String.raw`
   });
   window.addEventListener('hashchange', function () { notifyRoute(); schedule(); });
 
+  var observer = new MutationObserver(function (mutations) {
+    var onlyDebug = mutations.every(function (mutation) {
+      var target = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
+      return target && target.closest && target.closest('#sociallite-debug-overlay');
+    });
+    if (onlyDebug) return;
+    schedule();
+  });
+  observer.observe(document, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['href', 'aria-label', 'class', 'role']
+  });
+
+  function start() {
+    if (state.started) return;
+    state.started = true;
+    ensureStyle();
+    applyRules();
+  }
+
+  window.__socialLiteApply = applyRules;
+  window.__socialLiteUpdate = function (settings, debugOverlay) {
+    state.settings = settings || state.settings;
+    state.debugOverlay = !!debugOverlay;
+    state.defaultTabClicked = false;
+    applyRules();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
+  }
 `;
 
 export function createInjectionSource(
