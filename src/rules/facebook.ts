@@ -28,6 +28,13 @@ export const facebook: PlatformDefinition = {
       container: 'nav li, [role="navigation"] li, [role="tab"], [role="tablist"] [role="tab"]',
     },
     {
+      id: 'facebook-reels-feed',
+      setting: 'hideReelsWatch',
+      selectors: ['article', '[role="article"]', 'section'],
+      has: 'a[href*="/reels/"], a[href*="/watch/"]',
+      scope: 'home',
+    },
+    {
       id: 'facebook-suggested',
       setting: 'blockSuggestedPosts',
       textPatterns: ['^Suggested for you$', '^Suggested$', '^Recommended for you$', '^Because you follow'],

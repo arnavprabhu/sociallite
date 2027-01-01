@@ -61,7 +61,7 @@ export const reddit: PlatformDefinition = {
     },
   ],
   routes: [
-    { pattern: '^/popular(?:/|$)', setting: 'hidePopularAll' },
-    { pattern: '^/all(?:/|$)', setting: 'hidePopularAll' },
+    { pattern: '^/(?:r/)?popular(?:/|$)', setting: 'hidePopularAll' },
+    { pattern: '^/(?:r/)?all(?:/|$)', setting: 'hidePopularAll' },
   ],
 };

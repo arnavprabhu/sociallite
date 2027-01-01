@@ -49,8 +49,8 @@ export const x: PlatformDefinition = {
     {
       id: 'x-promoted',
       setting: 'blockPromoted',
-      selectors: ['[data-testid="promoted"]', 'a[href*="/advertiser/"]'],
-      textPatterns: ['^Promoted$'],
+      selectors: ['[data-testid="promoted"]', '[data-testid="placementTracking"]', 'a[href*="/advertiser/"]'],
+      textPatterns: ['^Promoted$', '^Ad$'],
       container: 'article, [role="article"], li',
     },
   ],
