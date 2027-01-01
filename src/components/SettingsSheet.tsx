@@ -152,6 +152,55 @@ export function SettingsSheet({
             {renderSection('Blocking', blocking)}
             {renderSection('SETTINGS', additional)}
 
+            {platform.id === 'instagram' && isEnabled(values, 'favorites') ? (
+              <View style={styles.section}>
+                <Text style={[styles.sectionTitle, { color: palette.secondaryText }]}>FAVORITES LIST</Text>
+                <View style={[styles.group, { backgroundColor: palette.card }]}>
+                  <View style={[styles.favoriteInputRow, { borderBottomColor: palette.separator }]}>
+                    <TextInput
+                      accessibilityLabel="Favorite username"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      placeholder="Add a username"
+                      placeholderTextColor={palette.secondaryText}
+                      returnKeyType="done"
+                      value={draftUsername}
+                      onChangeText={setDraftUsername}
+                      onSubmitEditing={addFavorite}
+                      style={[styles.input, { color: palette.text }]}
+                    />
+                    <Pressable accessibilityRole="button" onPress={addFavorite} hitSlop={8}>
+                      <Text style={[styles.addText, { color: colors.blue }]}>Add</Text>
+                    </Pressable>
+                  </View>
+                  {favorites.length === 0 ? (
+                    <Text style={[styles.emptyFavorites, { color: palette.secondaryText }]}>
+                      Add usernames to show only those accounts in your feed.
+                    </Text>
+                  ) : null}
+                  {favorites.map((username, index) => (
+                    <View
+                      key={username}
+                      style={[
+                        styles.favoriteRow,
+                        index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.separator },
+                      ]}
+                    >
+                      <Text style={[styles.favoriteName, { color: palette.text }]}>@{username}</Text>
+                      <Pressable
+                        accessibilityLabel={`Remove ${username} from favorites`}
+                        accessibilityRole="button"
+                        hitSlop={8}
+                        onPress={() => onChange('instagramFavorites', favorites.filter((item) => item !== username))}
+                      >
+                        <Ionicons name="close-circle" size={21} color={palette.secondaryText} />
+                      </Pressable>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
