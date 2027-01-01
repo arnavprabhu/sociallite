@@ -307,23 +307,36 @@ test('YouTube mobile ytm-* rules cover Shorts, recommendations, autoplay ended-s
   const platform = getPlatform('youtube');
   const dom = runFixture(platform, `
     <html><body>
-      <nav>
-        <ytm-pivot-bar-item-renderer id="shorts-nav"><a href="/shorts">Shorts</a></ytm-pivot-bar-item-renderer>
-      </nav>
+      <ytm-mobile-topbar-renderer id="topbar" style="position:fixed">
+        <button aria-label="YouTube Home">Home</button>
+        <button aria-label="Search">Search</button>
+        <a id="open-app" href="https://apps.apple.com/app/youtube">Open App</a>
+      </ytm-mobile-topbar-renderer>
+      <ytm-pivot-bar-renderer>
+        <ytm-pivot-bar-item-renderer id="home-tab"><div role="tab">Home</div></ytm-pivot-bar-item-renderer>
+        <ytm-pivot-bar-item-renderer id="shorts-nav"><div role="tab" class="pivot-shorts">Shorts</div></ytm-pivot-bar-item-renderer>
+        <ytm-pivot-bar-item-renderer id="you-tab"><div role="tab">You</div></ytm-pivot-bar-item-renderer>
+      </ytm-pivot-bar-renderer>
+      <ytm-feed-filter-chip-bar-renderer id="chip-bar"></ytm-feed-filter-chip-bar-renderer>
       <ytm-reel-shelf-renderer id="shorts-shelf"></ytm-reel-shelf-renderer>
+      <grid-shelf-view-model id="shorts-grid"><ytm-shorts-lockup-view-model></ytm-shorts-lockup-view-model></grid-shelf-view-model>
       <ytm-rich-section-renderer id="shorts-section"><a href="/shorts/123">Short</a></ytm-rich-section-renderer>
       <ytm-rich-section-renderer id="normal-section"><a href="/watch?v=1">Normal section</a></ytm-rich-section-renderer>
       <ytm-rich-item-renderer id="recommendation"></ytm-rich-item-renderer>
+      <ytm-item-section-renderer id="comments-section"><span>Comments</span></ytm-item-section-renderer>
+      <ytm-item-section-renderer id="related-section" section-identifier="related-items"><span>Related</span></ytm-item-section-renderer>
       <ytm-autonav-bar id="end-screen"></ytm-autonav-bar>
       <ytm-ad-slot-renderer id="ad"></ytm-ad-slot-renderer>
       <video id="video" autoplay></video>
     </body></html>
   `, defaults(platform));
   const document = dom.window.document;
-  for (const id of ['shorts-nav', 'shorts-shelf', 'shorts-section', 'recommendation', 'end-screen', 'ad']) {
+  for (const id of ['open-app', 'shorts-nav', 'chip-bar', 'shorts-shelf', 'shorts-grid', 'shorts-section', 'recommendation', 'related-section', 'end-screen', 'ad']) {
     assert.equal(displayOf(document.getElementById(id)), 'none', id);
   }
-  assert.notEqual(displayOf(document.getElementById('normal-section')), 'none');
+  for (const id of ['topbar', 'home-tab', 'you-tab', 'normal-section', 'comments-section']) {
+    assert.notEqual(displayOf(document.getElementById(id)), 'none', id);
+  }
   const video = document.getElementById('video') as HTMLVideoElement;
   assert.equal(video.hasAttribute('autoplay'), false);
   assert.equal(video.autoplay, false);

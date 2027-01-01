@@ -635,6 +635,17 @@ const browserSource = String.raw`
       videos[index].removeAttribute('autoplay');
       videos[index].autoplay = false;
     }
+    var toggles = document.querySelectorAll(
+      'button.ytm-autonav-toggle-button-container[aria-pressed="true"], ' +
+      '.ytp-autonav-toggle-button[aria-checked="true"], ' +
+      '[aria-label*="Autoplay is on" i]'
+    );
+    for (var t = 0; t < toggles.length; t += 1) {
+      if (!toggles[t].hasAttribute('data-sociallite-autoplay-disabled')) {
+        toggles[t].setAttribute('data-sociallite-autoplay-disabled', 'true');
+        try { toggles[t].click(); } catch (error) { /* ignore */ }
+      }
+    }
   }
 
   function isInfiniteTarget(target) {
@@ -762,9 +773,17 @@ const browserSource = String.raw`
     return /apps\.apple\.com|itunes\.apple\.com|play\.google\.com|instagram\.com\/download/i.test(href);
   }
 
-  function isBottomNavBar(el) {
+  function isSiteChrome(el) {
     if (!el || !el.querySelector) return false;
-    return !!(el.querySelector('a[href="/direct/inbox/"]') || el.querySelector('a[href="/"]'));
+    var tag = el.tagName;
+    if (tag === 'HEADER' || tag === 'NAV' || tag === 'YTM-MOBILE-TOPBAR-RENDERER' || tag === 'YTM-PIVOT-BAR-RENDERER') {
+      return true;
+    }
+    return !!(
+      el.querySelector('a[href="/direct/inbox/"]') ||
+      el.querySelector('a[href="/"]') ||
+      el.querySelector('yt-searchbox, ytm-home-logo, input[type="search"], button[aria-label="Search"], button[aria-label="Search YouTube"]')
+    );
   }
 
   function suppressAppUpsells(passTag) {
@@ -808,7 +827,7 @@ const browserSource = String.raw`
       if (parent && parent !== document.body && parent !== document.documentElement && parent.children.length <= 2) {
         try {
           var pcs = window.getComputedStyle(parent);
-          if (pcs && (pcs.position === 'fixed' || pcs.position === 'absolute') && !isBottomNavBar(parent)) {
+          if (pcs && (pcs.position === 'fixed' || pcs.position === 'absolute') && !isSiteChrome(parent)) {
             hideTarget = parent;
           }
         } catch (error) { /* ignore */ }
@@ -834,8 +853,12 @@ const browserSource = String.raw`
 
       var cur = ctrl;
       var banner = null;
+      var hitSiteChrome = false;
       for (var up = 0; up < 7 && cur && cur !== document.body && cur !== document.documentElement; up += 1) {
-        if (isBottomNavBar(cur)) break;
+        if (isSiteChrome(cur)) {
+          hitSiteChrome = true;
+          break;
+        }
         if (cur.tagName === 'MAIN' || cur.tagName === 'NAV') break;
         try {
           var cs = window.getComputedStyle(cur);
@@ -853,7 +876,7 @@ const browserSource = String.raw`
       }
       if (banner) {
         hideElement(banner, 'app-upsell-banner', passTag);
-      } else if (isAppStoreLink(ctrl)) {
+      } else if (hitSiteChrome || isAppStoreLink(ctrl)) {
         hideElement(ctrl, 'app-upsell-link', passTag);
       }
     }
