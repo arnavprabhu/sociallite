@@ -445,6 +445,84 @@ const browserSource = String.raw`
     if (overlay.textContent !== label) overlay.textContent = label;
   }
 
+  function ensureStyle() {
+    if (document.getElementById('sociallite-injected-style')) return;
+    var style = document.createElement('style');
+    style.id = 'sociallite-injected-style';
+    style.textContent =
+      '[data-sociallite-hidden]:not([data-sociallite-debug-hidden="true"]) { display: none !important; } ' +
+      '[data-sociallite-debug-hidden="true"] { outline: 3px solid #FF3B30 !important; opacity: .45 !important; position: relative !important; } ' +
+      '[data-sociallite-debug-hidden="true"]::before { content: attr(data-sociallite-hidden); position: absolute; top: 2px; left: 2px; z-index: 2147483646; padding: 1px 4px; border-radius: 3px; background: rgba(255,59,48,.9); color: #fff; font: 10px/1.3 -apple-system, sans-serif; pointer-events: none; } ' +
+      '[data-sociallite-rebalance="true"] { display: flex !important; justify-content: space-evenly !important; align-items: center !important; } ' +
+      '[data-sociallite-rebalance="true"] > *:not([data-sociallite-hidden]) { flex: 1 1 0% !important; }';
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function sendToNative(message) {
+    if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+      window.ReactNativeWebView.postMessage(JSON.stringify(message));
+    }
+  }
+
+  function notifyRoute() {
+    if (state.lastNotifiedUrl === window.location.href) return;
+    state.lastNotifiedUrl = window.location.href;
+    sendToNative({ type: 'sociallite:route', url: window.location.href });
+  }
+
+  function schedule() {
+    if (state.scheduleTimer !== null) return;
+    state.scheduleTimer = setTimeout(function () {
+      state.scheduleTimer = null;
+      applyRules();
+    }, 25);
+  }
+
+  function applyRules() {
+    if (!document.body) return;
+    var path = pathNow();
+    if (path !== state.lastPath) {
+      state.lastPath = path;
+      state.feedEnded = false;
+      state.feedEndMarker = null;
+      state.defaultTabClicked = false;
+      document.documentElement.removeAttribute('data-sociallite-feed-ended');
+    }
+
+    state.passId += 1;
+    var passTag = String(state.passId);
+    var textEntries = collectTextNodes();
+
+    for (var index = 0; index < config.rules.length; index += 1) {
+      var rule = config.rules[index];
+      if (rule.mode === 'default-tab') applyDefaultTab(rule);
+    }
+    for (var regularIndex = 0; regularIndex < config.rules.length; regularIndex += 1) {
+      var regularRule = config.rules[regularIndex];
+      if (!regularRule.mode || regularRule.mode === 'hide' || regularRule.mode === 'hide-feed') {
+        applyRegularRule(regularRule, textEntries, passTag);
+      }
+    }
+    for (var favoriteIndex = 0; favoriteIndex < config.rules.length; favoriteIndex += 1) {
+      var favoriteRule = config.rules[favoriteIndex];
+      if (favoriteRule.mode === 'favorites-only') applyFavorites(favoriteRule, passTag);
+    }
+    for (var endIndex = 0; endIndex < config.rules.length; endIndex += 1) {
+      var endRule = config.rules[endIndex];
+      if (endRule.mode === 'end-feed') applyEndFeed(endRule, textEntries, passTag);
+    }
+    for (var infiniteIndex = 0; infiniteIndex < config.rules.length; infiniteIndex += 1) {
+      var infiniteRule = config.rules[infiniteIndex];
+      if (infiniteRule.mode === 'infinite-scroll') applyInfiniteScroll(infiniteRule, textEntries, passTag);
+    }
+
+    restoreStaleHidden(passTag);
+    updateRebalance();
+    applyAutoplay();
+    updateDebugOverlay();
+    notifyRoute();
+  }
+
 `;
 
 export function createInjectionSource(
