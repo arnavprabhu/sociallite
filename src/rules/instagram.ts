@@ -166,5 +166,13 @@ export const instagram: PlatformDefinition = {
       ],
     },
   ],
-  routes: [],
+  routes: [
+    { pattern: '^/reels(?:/|$)', setting: 'blockReels' },
+    // Instagram uses /reel/ for an individual post shared in a DM.
+    { pattern: '^/reel(?:/|$)', setting: 'blockReels', allowDmReel: true },
+    // Block Explore post grid while allowing /explore/search/ for account search.
+    { pattern: '^/explore(?!/search(?:/|$))(?:/|$)', setting: 'blockPostSearch' },
+    { pattern: '^/saved(?:/|$)', setting: 'hideSavedPosts' },
+    { pattern: '^/stories(?:/|$)', setting: 'hideStories' },
+  ],
 };
