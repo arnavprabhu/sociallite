@@ -25,6 +25,18 @@ export const linkedin: PlatformDefinition = {
       textPatterns: ['^Promoted$', '^Sponsored$'],
       container: 'article, [role="article"], li, div[data-test-id]',
     },
+    {
+      id: 'linkedin-suggested',
+      setting: 'blockSuggestedPosts',
+      textPatterns: ['^Suggested for you$', '^Suggested$', '^Recommended for you$', '^Because you follow'],
+      container: 'article, [role="article"], li, section',
+    },
+    {
+      id: 'linkedin-people',
+      setting: 'hidePeopleYouMayKnow',
+      textPatterns: ['^People you may know$', '^People You May Know$'],
+      container: 'section, [role="region"], [role="listitem"], li',
+    },
   ],
   routes: [],
 };
