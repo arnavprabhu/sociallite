@@ -28,11 +28,23 @@ export const facebook: PlatformDefinition = {
       container: 'nav li, [role="navigation"] li, [role="tab"], [role="tablist"] [role="tab"]',
     },
     {
-      id: 'facebook-reels-feed',
-      setting: 'hideReelsWatch',
-      selectors: ['article', '[role="article"]', 'section'],
-      has: 'a[href*="/reels/"], a[href*="/watch/"]',
-      scope: 'home',
+      id: 'facebook-suggested',
+      setting: 'blockSuggestedPosts',
+      textPatterns: ['^Suggested for you$', '^Suggested$', '^Recommended for you$', '^Because you follow'],
+      container: 'article, [role="article"], li, section',
+    },
+    {
+      id: 'facebook-marketplace',
+      setting: 'hideMarketplaceNudges',
+      selectors: ['a[href*="/marketplace/"]'],
+      textPatterns: ['^Marketplace$', '^Marketplace for you$'],
+      container: 'nav li, [role="navigation"] li, section, [role="region"], li',
+    },
+    {
+      id: 'facebook-sponsored',
+      setting: 'blockSponsoredPosts',
+      textPatterns: ['^Sponsored$', '^Sponsored ·'],
+      container: 'article, [role="article"], li',
     },
   ],
   routes: [
