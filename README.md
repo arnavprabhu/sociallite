@@ -106,9 +106,9 @@ A rule can use `selectors`, `textPatterns`, `container`, `has`, `scope`, and a `
 | X | Hide trends | ON | Live + Fixture ✓ (hides `/explore` trends while keeping Search) |
 | X | Hide Who to follow | ON | Live + Fixture ✓ |
 | X | Block promoted posts | ON | Live + Fixture ✓ (`Ad` + `Promoted`) |
-| LinkedIn | Block promoted posts | ON | Fixture ✓ |
-| LinkedIn | Block suggested posts | ON | Fixture ✓ |
-| LinkedIn | Hide People you may know | ON | Fixture ✓ |
+| LinkedIn | Block promoted posts | ON | Live + Fixture ✓ (full `[role="listitem"]` card collapse) |
+| LinkedIn | Block suggested posts | ON | Live + Fixture ✓ |
+| LinkedIn | Hide People you may know | ON | Live + Fixture ✓ (Feed + My Network sections) |
 | Global | Debug overlay | OFF | Live + Fixture ✓ |
 
 Instagram's **Favorites** list is an additional local text field, not a toggle. Add usernames without `@` or with `@`; duplicates are ignored. The app does not automatically scrape your following list.
