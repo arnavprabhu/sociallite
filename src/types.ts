@@ -38,6 +38,7 @@ export interface RouteRule {
 export type FilterScope = 'all' | 'home' | 'explore';
 export type FilterMode =
   | 'hide'
+  | 'ad-detect'
   | 'favorites-only'
   | 'hide-feed'
   | 'end-feed'

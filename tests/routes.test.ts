@@ -98,6 +98,16 @@ test('DM reel exception survives onShouldStartLoad, onLoadingStart, and onLoadin
   // 7. Re-opening the same reel from home is now blocked
   decision = evaluateNavigation(platform, 'https://www.instagram.com/reel/abc123/', state, settings, false);
   assert.equal(decision.blocked, true);
+
+  // 8. Username-prefixed /{username}/reel/{id}/ is blocked from home but allowed from DM
+  assert.equal(
+    shouldBlockNavigation(platform, 'https://www.instagram.com/zlatan/reel/DhqaxoeAS4x/', 'https://www.instagram.com/', settings),
+    true,
+  );
+  assert.equal(
+    shouldBlockNavigation(platform, 'https://www.instagram.com/zlatan/reel/DhqaxoeAS4x/', 'https://www.instagram.com/direct/t/123/', settings),
+    false,
+  );
 });
 
 test('custom native-app schemes are blocked while web schemes remain allowed', () => {

@@ -5,8 +5,8 @@ const navigationContainer = 'nav li, footer li, [role="navigation"] li, [role="t
 
 /**
  * Instagram rules deliberately prefer links, roles and visible text over
- * generated class names. The observer in injection.ts re-runs these rules
- * after React re-renders the page.
+ * generated class names. Selectors are tuned against live Instagram mobile web
+ * DOM while preserving graceful fallbacks across layout updates.
  */
 export const instagram: PlatformDefinition = {
   id: 'instagram',
@@ -32,18 +32,18 @@ export const instagram: PlatformDefinition = {
     hideFeed: false,
   },
   settings: [
-    { key: 'blockReels', label: 'Block Reels', info: 'Removes Reels navigation, feed reels, and /reels/ routes.', section: 'blocking' },
-    { key: 'blockPostSearch', label: 'Block Post Search', info: 'Blocks Explore grid and hides post results while keeping account search available.', section: 'blocking' },
+    { key: 'blockReels', label: 'Block Reels', info: 'Removes the Reels tab and re-spaces the 4 remaining icons, hides feed reels, and blocks /reels/ routes.', section: 'blocking' },
+    { key: 'blockPostSearch', label: 'Block Post Search', info: 'Blocks the Explore post grid and hides post results while keeping account search accessible.', section: 'blocking' },
     { key: 'hideReposts', label: 'Hide reposts', info: 'Hides posts whose visible marker says they were reposted.', badge: 'Beta', section: 'settings' },
-    { key: 'hideAiPosts', label: 'Hide AI-labelled posts', info: 'Hides posts explicitly labelled AI or AI-generated.', badge: 'Beta', section: 'settings' },
+    { key: 'hideAiPosts', label: 'Hide AI-labelled posts', info: 'Hides posts labelled AI content, AI info, or AI-generated.', badge: 'Beta', section: 'settings' },
     { key: 'favorites', label: 'Favorites', info: 'Shows only followed accounts whose usernames are in your Favorites list.', badge: 'New', section: 'settings' },
     { key: 'hideSingleVideoPosts', label: 'Hide single-video posts', info: 'Hides home-feed posts that contain a single video without hiding carousels.', section: 'settings' },
-    { key: 'blockAds', label: 'Block Ads', info: 'Hides posts marked Sponsored or paid partnership.', section: 'settings' },
+    { key: 'blockAds', label: 'Block Ads', info: 'Hides posts marked Ad, Sponsored, paid partnership, or ad redirect links.', section: 'settings' },
     { key: 'blockSuggestedPosts', label: 'Block Suggested Posts', info: 'Hides suggested posts and stops the home feed at the caught-up marker.', section: 'settings' },
-    { key: 'blockStoryAds', label: 'Block story ads', info: 'Hides story items explicitly marked as sponsored.', section: 'settings' },
-    { key: 'hideComments', label: 'Hide comments', info: 'Hides comment lists and comment regions on posts without hiding carousels.', section: 'settings' },
+    { key: 'blockStoryAds', label: 'Block story ads', info: 'Hides story items explicitly marked as sponsored or Ad.', section: 'settings' },
+    { key: 'hideComments', label: 'Hide comments', info: 'Hides comment links, comment buttons, and comment lists without hiding carousels.', section: 'settings' },
     { key: 'hideStories', label: 'Hide stories', info: 'Hides the home stories tray and blocks story routes.', section: 'settings' },
-    { key: 'hideSavedPosts', label: 'Hide saved posts', info: 'Hides the Saved navigation item and blocks Saved routes.', section: 'settings' },
+    { key: 'hideSavedPosts', label: 'Hide saved posts', info: 'Hides the Saved tab/navigation item and blocks Saved routes.', section: 'settings' },
     { key: 'hideFeed', label: 'Hide feed', info: 'Hides the home feed while leaving DMs, profiles, and posting available.', section: 'settings' },
   ],
   rules: [
@@ -61,12 +61,6 @@ export const instagram: PlatformDefinition = {
       scope: 'home',
     },
     {
-      id: 'instagram-explore-navigation',
-      setting: 'blockPostSearch',
-      selectors: ['a[href="/explore"]', 'a[href="/explore/"]', '[aria-label="Explore" i]'],
-      container: navigationContainer,
-    },
-    {
       id: 'instagram-explore-post-results',
       setting: 'blockPostSearch',
       selectors: ['a[href*="/p/"]', 'a[href*="/reel/"]', 'a[href*="/reels/"]'],
@@ -82,7 +76,15 @@ export const instagram: PlatformDefinition = {
     {
       id: 'instagram-ai-posts',
       setting: 'hideAiPosts',
-      textPatterns: ['^AI$', '^AI-generated$', '^AI generated$', '^Artificial intelligence$'],
+      textPatterns: [
+        '^AI$',
+        '^AI content$',
+        '^AI info$',
+        '^Made with AI$',
+        '^AI-generated$',
+        '^AI generated$',
+        '^Artificial intelligence$',
+      ],
       container: postContainer,
     },
     {
@@ -105,14 +107,40 @@ export const instagram: PlatformDefinition = {
     {
       id: 'instagram-ads',
       setting: 'blockAds',
-      selectors: ['[data-ad-preview="true"]', '[aria-label="Sponsored"]'],
-      textPatterns: ['^Sponsored$', '^Sponsored ·', '^Paid partnership$'],
+      selectors: [
+        '[data-ad-preview="true"]',
+        '[data-ad-comet-preview]',
+        '[aria-label*="Sponsored" i]',
+        '[aria-label*="Paid partnership" i]',
+        'a[href*="/ads/ig_redirect"]',
+        'a[href*="/ads/"]',
+        'a[href*="ad_id="]',
+      ],
+      textPatterns: [
+        '^Ad$',
+        '^Sponsored$',
+        '^Sponsored\\s*[·•\\-]',
+        '^Paid partnership\\b',
+        '^About this ad$',
+      ],
+      container: postContainer,
+    },
+    {
+      id: 'instagram-ads-smart',
+      setting: 'blockAds',
+      mode: 'ad-detect',
       container: postContainer,
     },
     {
       id: 'instagram-suggested-posts',
       setting: 'blockSuggestedPosts',
-      textPatterns: ['^Suggested for you$', '^Suggested$', '^Because you follow', '^Recommended for you$', '^People you may know$'],
+      textPatterns: [
+        '^Suggested for you$',
+        '^Suggested$',
+        '^Because you follow',
+        '^Recommended for you$',
+        '^People you may know$',
+      ],
       container: 'article, li, [role="listitem"], section',
     },
     {
@@ -132,11 +160,19 @@ export const instagram: PlatformDefinition = {
         'ul[class*="comment" i]',
         'a[href*="/comments/"]',
       ],
+      textPatterns: ['^View all [\\d,.KMkm]+ comments?$', '^View 1 comment$'],
+      container: 'a, [role="list"], section, div',
     },
     {
       id: 'instagram-stories',
       setting: 'hideStories',
-      selectors: ['a[href*="/stories/"]', '[aria-label*="Stories" i]'],
+      selectors: [
+        'a[href*="/stories/"]',
+        '[aria-label*="Stories" i]',
+        '[role="button"][aria-label*="Story by" i]',
+        '[role="button"][aria-label*="Your story" i]',
+      ],
+      textPatterns: ['^Your story$'],
       container: 'li, [role="listitem"], nav > div, footer > div',
       scope: 'home',
     },
@@ -144,7 +180,7 @@ export const instagram: PlatformDefinition = {
       id: 'instagram-saved',
       setting: 'hideSavedPosts',
       selectors: ['a[href*="/saved/"]', 'a[href="/saved"]', '[aria-label*="Saved" i]'],
-      container: navigationContainer,
+      container: 'a[role="tab"], nav li, footer li, [role="navigation"] li, [role="tablist"] li, nav > div, footer > div',
     },
     {
       id: 'instagram-hide-feed',
@@ -168,12 +204,13 @@ export const instagram: PlatformDefinition = {
   ],
   routes: [
     { pattern: '^/reels(?:/|$)', setting: 'blockReels' },
-    // Instagram uses /reel/ for an individual post shared in a DM.
-    { pattern: '^/reel(?:/|$)', setting: 'blockReels', allowDmReel: true },
+    // Instagram uses /reel/{id}/ or /{username}/reel/{id}/ for an individual reel shared in a DM.
+    { pattern: '^(?:/[^/]+)?/reel(?:/|$)', setting: 'blockReels', allowDmReel: true },
     // Block Explore post grid while allowing /explore/search/ for account search.
     { pattern: '^/explore(?!/search(?:/|$))(?:/|$)', setting: 'blockPostSearch' },
     // Covers both /saved/ and /{username}/saved/.
     { pattern: '^(?:/[^/]+)?/saved(?:/|$)', setting: 'hideSavedPosts' },
     { pattern: '^/stories(?:/|$)', setting: 'hideStories' },
+    { pattern: '/comments(?:/|$)', setting: 'hideComments' },
   ],
 };

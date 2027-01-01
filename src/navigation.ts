@@ -28,9 +28,11 @@ export function isDmThread(url: string): boolean {
   return !!parsed && /^\/direct(?:\/|$)/.test(parsed.pathname);
 }
 
+const SINGLE_REEL_RE = /^(?:\/[^/]+)?\/reel(?:\/|$)/;
+
 export function isSingleReelUrl(url: string): boolean {
   const parsed = parseUrl(url);
-  return !!parsed && /^\/reel(?:\/|$)/.test(parsed.pathname);
+  return !!parsed && SINGLE_REEL_RE.test(parsed.pathname);
 }
 
 function routeMatches(rule: RouteRule, pathname: string): boolean {
@@ -103,7 +105,7 @@ export function shouldBlockNavigation(
 
   for (const rule of platform.routes) {
     if (!isEnabled(settings, rule.setting) || !routeMatches(rule, targetPath)) continue;
-    if (rule.allowDmReel && /^\/reel(?:\/|$)/.test(targetPath)) {
+    if (rule.allowDmReel && SINGLE_REEL_RE.test(targetPath)) {
       const fromDm = /^\/direct(?:\/|$)/.test(currentPath);
       const sameAuthorizedReel =
         allowedDmReelPath !== null && normalizedTargetPath === normalizePathname(allowedDmReelPath);
@@ -161,7 +163,7 @@ export function evaluateNavigation(
     const targetPath = target.pathname;
     const normalizedTarget = normalizePathname(targetPath);
     const currentPath = current?.pathname || '/';
-    if (/^\/reel(?:\/|$)/.test(targetPath)) {
+    if (SINGLE_REEL_RE.test(targetPath)) {
       if (/^\/direct(?:\/|$)/.test(currentPath) ||
           (state.allowedDmReelPath !== null && normalizedTarget === normalizePathname(state.allowedDmReelPath))) {
         nextAllowedDmReelPath = normalizedTarget;

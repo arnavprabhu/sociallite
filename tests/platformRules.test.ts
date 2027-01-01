@@ -105,7 +105,8 @@ test('Instagram optional post, comment, story, saved, and hideFeed rules work wi
       </nav>
       <main>
         <article id="repost"><span>Reposted by friend</span></article>
-        <article id="ai"><span>AI-generated</span></article>
+        <article id="ai"><span>AI content</span></article>
+        <article id="ad-label"><span>Ad</span><a href="https://www.facebook.com/ads/ig_redirect/?d=1">Shop now</a></article>
         <article id="story-ad"><span>Sponsored story</span></article>
         <article id="suggested"><span>Suggested for you</span></article>
         <article id="carousel-post">
@@ -116,7 +117,7 @@ test('Instagram optional post, comment, story, saved, and hideFeed rules work wi
     </body></html>
   `, settings);
   const document = dom.window.document;
-  for (const id of ['stories', 'saved', 'repost', 'ai', 'story-ad', 'suggested', 'comments']) {
+  for (const id of ['stories', 'saved', 'repost', 'ai', 'ad-label', 'story-ad', 'suggested', 'comments']) {
     assert.equal(displayOf(document.getElementById(id)), 'none', id);
   }
   assert.notEqual(displayOf(document.getElementById('carousel-slides')), 'none');
@@ -197,6 +198,68 @@ test('Instagram end-feed hides posts inside nested React wrappers and preserves 
     { target: document.getElementById('nested-after-1'), isIntersecting: true },
   ], registered);
   assert.deepEqual(delivered, ['friend-post']);
+  dom.window.close();
+});
+
+test('Instagram smart ad detection hides div-wrapped obfuscated, paid-partnership, and CTA ads without hiding friend posts', () => {
+  const platform = getPlatform('instagram');
+  const dom = runFixture(platform, `
+    <html><body><main>
+      <div id="feed-list">
+        <div id="friend-card-1">
+          <div><a href="/friend1/">friend1</a></div>
+          <div><img alt="Friend photo" /></div>
+          <div><button aria-label="Like">Like</button></div>
+        </div>
+        <div id="cookunity-split-ad">
+          <div>
+            <a href="/cookunity/">cookunity</a>
+            <div><span>S</span><span style="display:none">x</span><span>p</span><span>o</span><span>n</span><span>s</span><span>o</span><span>r</span><span>e</span><span>d</span></div>
+          </div>
+          <div><img alt="CookUnity meals" /></div>
+          <div><button aria-label="Like">Like</button></div>
+        </div>
+        <div id="cookunity-cta-ad">
+          <div><a href="/cookunity/">cookunity</a></div>
+          <div><img alt="CookUnity meals" /></div>
+          <a href="https://l.instagram.com/?u=https%3A%2F%2Fcookunity.com">Order now</a>
+          <div><button aria-label="Like">Like</button></div>
+        </div>
+        <div id="paid-partnership-ad">
+          <div><a href="/creator/">creator</a><span>Paid partnership with CookUnity</span></div>
+          <div><img alt="Sponsored meal" /></div>
+          <div><button aria-label="Like">Like</button></div>
+        </div>
+        <div id="friend-card-2">
+          <div><a href="/friend2/">friend2</a></div>
+          <div><img alt="Friend 2 photo" /></div>
+          <div><button aria-label="Like">Like</button></div>
+        </div>
+      </div>
+    </main></body></html>
+  `, defaults(platform));
+  const document = dom.window.document;
+  for (const id of ['cookunity-split-ad', 'cookunity-cta-ad', 'paid-partnership-ad']) {
+    assert.equal(displayOf(document.getElementById(id)), 'none', id);
+  }
+  for (const id of ['friend-card-1', 'friend-card-2']) {
+    assert.notEqual(displayOf(document.getElementById(id)), 'none', id);
+  }
+  dom.window.close();
+});
+
+test('Instagram profile bio external l.instagram.com link is not hidden as an ad', () => {
+  const platform = getPlatform('instagram');
+  const dom = runFixture(platform, `
+    <html><body><main>
+      <section id="profile-bio">
+        <img alt="Avatar" />
+        <a id="bio-link" href="https://l.instagram.com/?u=https%3A%2F%2Fexample.com">example.com</a>
+        <button>Follow</button>
+      </section>
+    </main></body></html>
+  `, defaults(platform), 'https://www.instagram.com/friend/');
+  assert.notEqual(displayOf(dom.window.document.getElementById('profile-bio')), 'none');
   dom.window.close();
 });
 

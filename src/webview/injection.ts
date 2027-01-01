@@ -37,7 +37,17 @@ const browserSource = String.raw`
     return String(pathname).replace(/\/+$/, '') || '/';
   }
 
+  function isAuthPage() {
+    var path = pathNow();
+    if (/^\/(accounts|login|auth|challenge)(?:\/|$)/i.test(path)) return true;
+    if (document.querySelector && document.querySelector('input[type="password"], input[name="username"], input[name="pass"], a[href*="/accounts/emailsignup"], a[href*="/accounts/login"]')) {
+      return true;
+    }
+    return false;
+  }
+
   function isHome() {
+    if (isAuthPage()) return false;
     var path = pathNow();
     return path === '/' || path === '/home' || path === '/feed' || path === '/feed/';
   }
@@ -68,6 +78,8 @@ const browserSource = String.raw`
     return normalizedHost(url.hostname) === normalizedHost(config.platformOrigin);
   }
 
+  var SINGLE_REEL_RE = /^(?:\/[^/]+)?\/reel(?:\/|$)/;
+
   function isBlockedUrl(targetUrl, currentUrl) {
     var target = parseUrl(targetUrl, currentUrl || window.location.href);
     if (!target || (target.protocol !== 'https:' && target.protocol !== 'http:')) return false;
@@ -86,7 +98,7 @@ const browserSource = String.raw`
         continue;
       }
       if (!regex.test(target.pathname)) continue;
-      if (rule.allowDmReel && /^\/reel(?:\/|$)/.test(target.pathname)) {
+      if (rule.allowDmReel && SINGLE_REEL_RE.test(target.pathname)) {
         var fromDm = /^\/direct(?:\/|$)/.test(currentPath);
         var sameAuthorizedReel =
           state.allowedDmReelPath !== null &&
@@ -110,7 +122,7 @@ const browserSource = String.raw`
     var targetPath = target.pathname;
     var normalizedTarget = normalizePathname(targetPath);
     var previousPath = previous ? previous.pathname : pathNow();
-    if (/^\/reel(?:\/|$)/.test(targetPath)) {
+    if (SINGLE_REEL_RE.test(targetPath)) {
       if (/^\/direct(?:\/|$)/.test(previousPath) ||
           (state.allowedDmReelPath !== null &&
             normalizedTarget === normalizePathname(state.allowedDmReelPath))) {
@@ -149,12 +161,224 @@ const browserSource = String.raw`
     return result;
   }
 
+  function hasMedia(el) {
+    return !!(el && el.querySelector && el.querySelector('img, video, canvas, picture'));
+  }
+
+  function hasPostControls(el) {
+    return !!(el && el.querySelector && el.querySelector('button, [role="button"], svg, a[href]'));
+  }
+
+  function isForbiddenContainer(el) {
+    if (!el || el === document.body || el === document.documentElement) return true;
+    var tag = el.tagName;
+    if (tag === 'MAIN' || tag === 'NAV' || tag === 'HEADER' || tag === 'FOOTER' || tag === 'HTML' || tag === 'BODY') {
+      return true;
+    }
+    if (el.querySelector && el.querySelector('nav, main, input[type="password"], input[name="username"]')) return true;
+    return false;
+  }
+
+  function countMediaChildren(el) {
+    if (!el || !el.children) return 0;
+    var count = 0;
+    for (var i = 0; i < el.children.length; i += 1) {
+      if (hasMedia(el.children[i])) count += 1;
+      if (count >= 2) return count;
+    }
+    return count;
+  }
+
+  /**
+   * Finds the enclosing feed post card even when a site (like Instagram mobile
+   * web) renders feed items as nested <div>s instead of <article> elements.
+   */
+  function findPostCard(element) {
+    if (!element || !element.closest) return element;
+    var semantic = element.closest('article, [role="article"]');
+    if (semantic && !isForbiddenContainer(semantic)) return semantic;
+
+    var cursor = element;
+    var bestCard = null;
+    var steps = 0;
+    while (cursor && !isForbiddenContainer(cursor) && steps < 18) {
+      steps += 1;
+      if (hasMedia(cursor) && hasPostControls(cursor)) {
+        // Don't climb into a feed list container that holds multiple post cards.
+        if (countMediaChildren(cursor) >= 2 && cursor.children.length >= 2) {
+          break;
+        }
+        bestCard = cursor;
+        var parent = cursor.parentElement;
+        if (parent && !isForbiddenContainer(parent)) {
+          // If the parent has sibling cards that also contain media, cursor IS the card.
+          if (countMediaChildren(parent) >= 2) {
+            return cursor;
+          }
+        }
+      }
+      cursor = cursor.parentElement;
+    }
+    return bestCard;
+  }
+
+  /**
+   * Walks up from a bottom-nav link (e.g. a[href="/reels/"]) past single-child
+   * wrappers (<div><span><div><a>) until reaching the direct slot child of the
+   * multi-icon flex bar so hiding it collapses the slot and re-spaces icons evenly.
+   */
+  function findNavSlot(element) {
+    var cur = element;
+    for (var steps = 0; steps < 6 && cur && cur.parentElement && cur.parentElement !== document.body; steps += 1) {
+      var parent = cur.parentElement;
+      if (parent.children.length >= 3) {
+        try {
+          var cs = window.getComputedStyle(parent);
+          if (cs && cs.display && cs.display.indexOf('flex') !== -1) {
+            return cur;
+          }
+        } catch (error) {
+          return cur;
+        }
+      }
+      if (parent.children.length > 1) break;
+      cur = parent;
+    }
+    return null;
+  }
+
+  /**
+   * Finds the enclosing horizontal stories tray container (around 90-170px tall)
+   * on Instagram mobile web — including both "Your story" and friends' stories —
+   * without touching the feed below it.
+   */
+  function findStoryTray(element) {
+    var cur = element;
+    var best = null;
+    for (var steps = 0; steps < 12 && cur && !isForbiddenContainer(cur); steps += 1) {
+      if (cur.querySelector && cur.querySelector('article')) break;
+      best = cur;
+      if (cur.parentElement && cur.parentElement.querySelector && cur.parentElement.querySelector('article')) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return best;
+  }
+
   function targetFor(element, rule) {
     if (!element || !rule.container || !element.closest) return element;
+    if (rule.id === 'instagram-reels-navigation') {
+      var slot = findNavSlot(element);
+      if (slot) return slot;
+    }
+    if (rule.id === 'instagram-stories') {
+      var tray = findStoryTray(element);
+      if (tray) return tray;
+    }
     try {
-      return element.closest(rule.container) || element;
+      var matched = element.closest(rule.container);
+      if (matched) return matched;
     } catch (error) {
-      return element;
+      // Fall through to post-card heuristic below.
+    }
+    if (rule.container.indexOf('article') !== -1) {
+      var card = findPostCard(element);
+      if (card) return card;
+    }
+    return element;
+  }
+
+  function isHiddenDecoy(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var inline = el.style;
+    if (inline) {
+      if (inline.display === 'none' || inline.visibility === 'hidden' || inline.opacity === '0' || inline.fontSize === '0px') {
+        return true;
+      }
+    }
+    if (el.getAttribute && el.getAttribute('aria-hidden') === 'true' && el.textContent && el.textContent.length <= 3) {
+      // Hidden decoy characters inserted between letters of "Sponsored".
+      if (inline && (inline.position === 'absolute' || inline.width === '0px' || inline.height === '0px')) {
+        return true;
+      }
+    }
+    try {
+      var cs = window.getComputedStyle(el);
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0' || cs.fontSize === '0px')) {
+        return true;
+      }
+    } catch (error) {
+      // Ignore computed-style errors on detached nodes.
+    }
+    return false;
+  }
+
+  function visibleTextOf(root) {
+    if (!root) return '';
+    var parts = [];
+    var stack = [root];
+    while (stack.length > 0) {
+      var current = stack.pop();
+      if (!current) continue;
+      if (current.nodeType === 3) {
+        parts.push(current.nodeValue || '');
+      } else if (current.nodeType === 1) {
+        if (current !== root && isHiddenDecoy(current)) continue;
+        var children = current.childNodes;
+        for (var i = children.length - 1; i >= 0; i -= 1) {
+          stack.push(children[i]);
+        }
+      }
+    }
+    return parts.join('').replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  var AD_LABEL_RE = /^(ad|sponsored(\s*[·•\-].*)?|paid partnership(\s+with\s+.+)?|about this ad|ad\s*[·•]\s*.+)$/i;
+  var AD_CTA_RE = /^(learn more|shop now|order now|install now|get offer|book now|apply now|get quote|visit site|visit instagram profile|view shop)$/i;
+
+  function applyAdDetect(rule, passTag) {
+    if (isAuthPage()) return;
+    if (!enabled(rule.setting) || !scopeMatches(rule.scope)) return;
+    var onHome = isHome();
+    var root = document.querySelector('main') || document.body;
+    if (!root) return;
+
+    // 1. Outbound redirect links in home feed posts (regular IG feed posts do not
+    // have clickable l.instagram.com external links; profile bios are outside home).
+    if (onHome) {
+      var adLinks = root.querySelectorAll('a[href*="l.instagram.com"], a[href*="/ads/"], a[href*="ad_id="]');
+      for (var linkIndex = 0; linkIndex < adLinks.length; linkIndex += 1) {
+        var linkCard = findPostCard(adLinks[linkIndex]);
+        if (linkCard) hideElement(linkCard, rule.id + '-link', passTag);
+      }
+    }
+
+    // 2. Scan compact label & CTA elements to catch split-span obfuscated
+    // "Sponsored", "Paid partnership with ...", and ad CTA bars ("Order now",
+    // "Learn more", "Shop now", etc.) even inside <div>-based feed cards.
+    var candidates = root.querySelectorAll('span, a, div, p, button, [role="button"]');
+    for (var i = 0; i < candidates.length; i += 1) {
+      var el = candidates[i];
+      if (el.closest && el.closest('#sociallite-debug-overlay')) continue;
+      var raw = String(el.textContent || '');
+      if (!raw || raw.length > 90) continue;
+      // Only inspect leaf or shallow inline-span containers (avoid full cards).
+      if (el.querySelector && el.querySelector('article, img, video, section, main')) continue;
+
+      var text = el.childElementCount > 0 ? visibleTextOf(el) : raw.replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '').replace(/\s+/g, ' ').trim();
+      if (!text || text.length > 70) continue;
+
+      if (AD_LABEL_RE.test(text)) {
+        var labelCard = findPostCard(el) || targetFor(el, rule);
+        if (labelCard) hideElement(labelCard, rule.id + '-label', passTag);
+        continue;
+      }
+
+      if (onHome && AD_CTA_RE.test(text)) {
+        var ctaCard = findPostCard(el);
+        if (ctaCard) hideElement(ctaCard, rule.id + '-cta', passTag);
+      }
     }
   }
 
@@ -377,7 +601,12 @@ const browserSource = String.raw`
       cursor = cursor.parentElement;
     }
 
-    // Also catch loading placeholders nested inside the same container as the marker.
+    // Collapse trailing virtualized spacer padding on the feed list so the page
+    // cleanly rubber-bands at the caught-up marker instead of scrolling through blank space.
+    var feedList = root.querySelector('div[style*="padding-bottom"]');
+    if (feedList && feedList.querySelector('article')) {
+      feedList.setAttribute('data-sociallite-end-collapsed', 'true');
+    }
     for (var nodeIndex = 0; nodeIndex < textEntries.length; nodeIndex += 1) {
       var entry = textEntries[nodeIndex];
       if (!/^(loading|loading more|more posts)$/i.test(entry.text)) continue;
@@ -454,7 +683,8 @@ const browserSource = String.raw`
       '[data-sociallite-debug-hidden="true"] { outline: 3px solid #FF3B30 !important; opacity: .45 !important; position: relative !important; } ' +
       '[data-sociallite-debug-hidden="true"]::before { content: attr(data-sociallite-hidden); position: absolute; top: 2px; left: 2px; z-index: 2147483646; padding: 1px 4px; border-radius: 3px; background: rgba(255,59,48,.9); color: #fff; font: 10px/1.3 -apple-system, sans-serif; pointer-events: none; } ' +
       '[data-sociallite-rebalance="true"] { display: flex !important; justify-content: space-evenly !important; align-items: center !important; } ' +
-      '[data-sociallite-rebalance="true"] > *:not([data-sociallite-hidden]) { flex: 1 1 0% !important; }';
+      '[data-sociallite-rebalance="true"] > *:not([data-sociallite-hidden]) { flex: 1 1 0% !important; display: flex !important; justify-content: center !important; } ' +
+      '[data-sociallite-end-collapsed="true"] { padding-bottom: 0px !important; }';
     (document.head || document.documentElement).appendChild(style);
   }
 
@@ -501,6 +731,8 @@ const browserSource = String.raw`
       var regularRule = config.rules[regularIndex];
       if (!regularRule.mode || regularRule.mode === 'hide' || regularRule.mode === 'hide-feed') {
         applyRegularRule(regularRule, textEntries, passTag);
+      } else if (regularRule.mode === 'ad-detect') {
+        applyAdDetect(regularRule, passTag);
       }
     }
     for (var favoriteIndex = 0; favoriteIndex < config.rules.length; favoriteIndex += 1) {
@@ -514,6 +746,27 @@ const browserSource = String.raw`
     for (var infiniteIndex = 0; infiniteIndex < config.rules.length; infiniteIndex += 1) {
       var infiniteRule = config.rules[infiniteIndex];
       if (infiniteRule.mode === 'infinite-scroll') applyInfiniteScroll(infiniteRule, textEntries, passTag);
+    }
+
+    // Also hide Instagram's fixed "Use the app" bottom banner that pushes native app installs.
+    if (config.platformId === 'instagram') {
+      var buttons = document.querySelectorAll('button, a');
+      for (var b = 0; b < buttons.length; b += 1) {
+        var btnText = String(buttons[b].textContent || '').trim();
+        if (!/^Use the app$/i.test(btnText)) continue;
+        var cur = buttons[b];
+        for (var up = 0; up < 5 && cur && cur !== document.body; up += 1) {
+          try {
+            if (window.getComputedStyle(cur).position === 'fixed') {
+              hideElement(cur, 'instagram-app-nudge', passTag);
+              break;
+            }
+          } catch (error) {
+            break;
+          }
+          cur = cur.parentElement;
+        }
+      }
     }
 
     restoreStaleHidden(passTag);
@@ -551,6 +804,15 @@ const browserSource = String.raw`
     var href = anchor.getAttribute('href');
     if (!href || /^(javascript|mailto|tel):/i.test(href)) return;
     var url = parseUrl(anchor.href || href);
+    // When Block Post Search is enabled on Instagram, tapping the Explore/Search
+    // magnifying-glass tab goes straight to account search (/explore/search/)
+    // instead of the Explore post grid.
+    if (config.platformId === 'instagram' && enabled('blockPostSearch') && url && sameSite(url) && /^\/explore\/?$/.test(url.pathname)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.location.assign('/explore/search/');
+      return;
+    }
     if (url && isBlockedUrl(url.href)) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -567,7 +829,14 @@ const browserSource = String.raw`
     }
   }, true);
 
+  var scrollScanTimer = null;
   document.addEventListener('scroll', function (event) {
+    if (scrollScanTimer === null) {
+      scrollScanTimer = setTimeout(function () {
+        scrollScanTimer = null;
+        schedule();
+      }, 180);
+    }
     if (!isHome()) return;
     if (!state.feedEnded && !enabled('blockEndlessScroll')) return;
     var target = event.target;
@@ -660,6 +929,7 @@ const browserSource = String.raw`
   observer.observe(document, {
     childList: true,
     subtree: true,
+    characterData: true,
     attributes: true,
     attributeFilter: ['href', 'aria-label', 'class', 'role']
   });

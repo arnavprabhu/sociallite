@@ -91,7 +91,8 @@ test('injected rules hide cards, preserve DMs, and stop later feed content', () 
   inject(dom, platform, defaultSettings(platform));
   const document = dom.window.document;
   assert.equal(document.querySelector('#reels-nav')?.getAttribute('data-sociallite-hidden') !== null, true);
-  assert.equal(document.querySelector('#explore-nav')?.getAttribute('data-sociallite-hidden') !== null, true);
+  // Explore/Search tab stays visible so account search works (tapping redirects to /explore/search/)
+  assert.equal(document.querySelector('#explore-nav')?.hasAttribute('data-sociallite-hidden'), false);
   assert.equal(document.querySelector('#dm-nav')?.hasAttribute('data-sociallite-hidden'), false);
   assert.equal(displayOf(document.querySelector('#reel')), 'none');
   assert.equal(displayOf(document.querySelector('#sponsored')), 'none');
