@@ -49,10 +49,13 @@ export const youtube: PlatformDefinition = {
       id: 'youtube-home-recommendations',
       setting: 'hideHomeRecommendations',
       selectors: [
+        'ytm-rich-grid-renderer',
+        'ytm-continuation-item-renderer',
         'ytm-rich-item-renderer',
         'ytm-feed-filter-chip-bar-renderer',
         'ytm-video-with-context-renderer',
         'ytm-compact-video-renderer',
+        'yt-lockup-view-model',
         'ytd-rich-item-renderer',
         'ytd-video-renderer',
         'ytd-grid-video-renderer',
@@ -70,6 +73,7 @@ export const youtube: PlatformDefinition = {
       setting: 'hideEndScreenSuggestions',
       selectors: [
         'ytm-item-section-renderer[section-identifier="related-items"]',
+        'ytm-single-column-watch-next-results-renderer ytm-continuation-item-renderer',
         'ytm-autonav-bar',
         '.ytp-autonav-endscreen-upnext-container',
         '.ytp-ce-element',

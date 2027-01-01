@@ -698,7 +698,8 @@ const browserSource = String.raw`
       '[data-sociallite-debug-hidden="true"]::before { content: attr(data-sociallite-hidden); position: absolute; top: 2px; left: 2px; z-index: 2147483646; padding: 1px 4px; border-radius: 3px; background: rgba(255,59,48,.9); color: #fff; font: 10px/1.3 -apple-system, sans-serif; pointer-events: none; } ' +
       '[data-sociallite-rebalance="true"] { display: flex !important; justify-content: space-evenly !important; align-items: center !important; } ' +
       '[data-sociallite-rebalance="true"] > *:not([data-sociallite-hidden]) { flex: 1 1 0% !important; display: flex !important; justify-content: center !important; } ' +
-      '[data-sociallite-end-collapsed="true"] { padding-bottom: 0px !important; }';
+      '[data-sociallite-end-collapsed="true"] { padding-bottom: 0px !important; } ' +
+      'html[data-sociallite-yt-home-hidden="true"] ytm-rich-grid-renderer, html[data-sociallite-yt-home-hidden="true"] ytm-continuation-item-renderer, html[data-sociallite-yt-home-hidden="true"] ytm-feed-filter-chip-bar-renderer { display: none !important; }';
     (document.head || document.documentElement).appendChild(style);
   }
 
@@ -735,6 +736,11 @@ const browserSource = String.raw`
 
     state.passId += 1;
     var passTag = String(state.passId);
+    if (config.platformId === 'youtube' && isHome() && enabled('hideHomeRecommendations') && !state.debugOverlay) {
+      document.documentElement.setAttribute('data-sociallite-yt-home-hidden', 'true');
+    } else {
+      document.documentElement.removeAttribute('data-sociallite-yt-home-hidden');
+    }
     var textEntries = collectTextNodes();
 
     for (var index = 0; index < config.rules.length; index += 1) {
@@ -964,14 +970,41 @@ const browserSource = String.raw`
     if (nearBottom) event.stopImmediatePropagation();
   }, true);
 
-  // Suppress intersection-driven infinite loading only for elements at/after
-  // the feed-end marker (preserving lazy-loaded media above the marker), or at
-  // the final loading sentinel when endless scroll is blocked.
+  // Suppress intersection-driven infinite loading when:
+  // - home feed has reached the caught-up marker (only at/after the marker),
+  // - home recommendations or the entire home feed are hidden (prevents
+  //   continuation spinners like ytm-continuation-item-renderer from looping),
+  // - or endless scroll is blocked.
   var NativeIntersectionObserver = window.IntersectionObserver;
   if (NativeIntersectionObserver && !window.__socialLiteNativeIntersectionObserver) {
     window.__socialLiteNativeIntersectionObserver = NativeIntersectionObserver;
     window.IntersectionObserver = function (callback, options) {
       return new NativeIntersectionObserver(function (entries, observer) {
+        if (isHome() && (enabled('hideFeed') || (config.platformId === 'youtube' && enabled('hideHomeRecommendations')))) {
+          var nonContinuation = [];
+          for (var c = 0; c < entries.length; c += 1) {
+            var tgt = entries[c].target;
+            if (tgt && tgt.closest && (tgt.closest('ytm-continuation-item-renderer') || tgt.closest('ytm-rich-grid-renderer') || tgt.closest('[data-sociallite-hidden]'))) {
+              continue;
+            }
+            nonContinuation.push(entries[c]);
+          }
+          if (nonContinuation.length === 0) return;
+          callback(nonContinuation, observer);
+          return;
+        }
+        if (config.platformId === 'youtube' && enabled('hideEndScreenSuggestions')) {
+          var watchAllowed = [];
+          for (var w = 0; w < entries.length; w += 1) {
+            var wtgt = entries[w].target;
+            if (wtgt && wtgt.closest && wtgt.closest('ytm-single-column-watch-next-results-renderer ytm-continuation-item-renderer')) {
+              continue;
+            }
+            watchAllowed.push(entries[w]);
+          }
+          if (watchAllowed.length === 0) return;
+          entries = watchAllowed;
+        }
         if (isHome() && state.feedEnded) {
           var allowed = [];
           for (var i = 0; i < entries.length; i += 1) {
@@ -1064,6 +1097,9 @@ const browserSource = String.raw`
     applyRules();
   };
 
+  if (config.platformId === 'youtube' && isHome() && enabled('hideHomeRecommendations') && !state.debugOverlay) {
+    document.documentElement.setAttribute('data-sociallite-yt-home-hidden', 'true');
+  }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start, { once: true });
   } else {

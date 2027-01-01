@@ -357,6 +357,46 @@ test('YouTube recommendations are not hidden on Subscriptions', () => {
     <html><body><ytm-rich-item-renderer id="subscription"></ytm-rich-item-renderer></body></html>
   `, defaults(platform), 'https://m.youtube.com/feed/subscriptions');
   assert.notEqual(displayOf(dom.window.document.getElementById('subscription')), 'none');
+  assert.equal(dom.window.document.documentElement.hasAttribute('data-sociallite-yt-home-hidden'), false);
+  dom.window.close();
+});
+
+test('YouTube home suppresses ytm-continuation-item-renderer to prevent infinite loading loops', () => {
+  const platform = getPlatform('youtube');
+  const dom = new JSDOM(`
+    <html><body>
+      <ytm-rich-grid-renderer id="grid">
+        <ytm-rich-item-renderer id="rec1"></ytm-rich-item-renderer>
+        <ytm-continuation-item-renderer id="spinner"></ytm-continuation-item-renderer>
+      </ytm-rich-grid-renderer>
+    </body></html>
+  `, { url: platform.url, runScripts: 'outside-only', pretendToBeVisual: true });
+
+  const observers: Array<{ cb: (entries: any[], obs: any) => void }> = [];
+  (dom.window as any).IntersectionObserver = class FakeIO {
+    constructor(cb: (entries: any[], obs: any) => void) {
+      observers.push({ cb });
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  (dom.window as any).ReactNativeWebView = { postMessage: () => undefined };
+  dom.window.eval(createInjectionSource(platform, defaults(platform), false));
+  (dom.window as any).__socialLiteApply();
+
+  assert.equal(dom.window.document.documentElement.getAttribute('data-sociallite-yt-home-hidden'), 'true');
+  assert.equal(displayOf(dom.window.document.getElementById('grid')), 'none');
+  assert.equal(displayOf(dom.window.document.getElementById('spinner')), 'none');
+
+  let called = false;
+  new (dom.window as any).IntersectionObserver(() => {
+    called = true;
+  });
+  observers[observers.length - 1]!.cb([
+    { target: dom.window.document.getElementById('spinner'), isIntersecting: true },
+  ], observers[observers.length - 1]);
+  assert.equal(called, false);
   dom.window.close();
 });
 
