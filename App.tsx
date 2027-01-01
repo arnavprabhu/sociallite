@@ -104,7 +104,7 @@ export default function App() {
       <View style={[styles.root, { backgroundColor: palette.background }]}>
         {activeDefinition ? (
           <FilteredWebView
-            key={activeDefinition.id}
+            key={`webview-${activeDefinition.id}`}
             platform={activeDefinition}
             settings={settings.platforms[activeDefinition.id]}
             debugOverlay={settings.debugOverlay}
@@ -124,7 +124,7 @@ export default function App() {
         )}
         {settingsDefinition ? (
           <SettingsSheet
-            key={settingsDefinition.id}
+            key={`settings-${settingsDefinition.id}`}
             platform={settingsDefinition}
             values={settings.platforms[settingsDefinition.id]}
             debugOverlay={settings.debugOverlay}
