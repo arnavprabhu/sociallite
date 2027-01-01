@@ -387,6 +387,64 @@ const browserSource = String.raw`
     }
   }
 
+  function applyInfiniteScroll(rule, textEntries, passTag) {
+    if (!enabled(rule.setting)) return;
+    for (var index = 0; index < textEntries.length; index += 1) {
+      var entry = textEntries[index];
+      if (!/^(loading|loading more|more posts)$/i.test(entry.text)) continue;
+      hideElement(entry.parent.closest('div, li, [role="listitem"]') || entry.parent, rule.id, passTag);
+    }
+  }
+
+  function applyAutoplay() {
+    if (!enabled('blockAutoplay')) return;
+    var videos = document.querySelectorAll('video');
+    for (var index = 0; index < videos.length; index += 1) {
+      videos[index].removeAttribute('autoplay');
+      videos[index].autoplay = false;
+    }
+  }
+
+  function isInfiniteTarget(target) {
+    if (!target || !target.matches) return false;
+    if (target.matches('article, [role="listitem"], li, shreddit-post')) {
+      var root = target.closest('main') || document.body;
+      var items = root.querySelectorAll('article, [role="listitem"], li, shreddit-post');
+      return items.length > 0 && items[items.length - 1] === target;
+    }
+    var text = String(target.textContent || '').trim();
+    return /^(loading|loading more|more posts)$/i.test(text) && target.childElementCount < 3;
+  }
+
+  function isAfterFeedEnd(target) {
+    if (!state.feedEndMarker || !target) return false;
+    if (target.hasAttribute && target.hasAttribute('data-sociallite-hidden')) return true;
+    if (target.closest && target.closest('[data-sociallite-hidden]')) return true;
+    try {
+      return (state.feedEndMarker.compareDocumentPosition(target) & 4) !== 0;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function updateDebugOverlay() {
+    var overlay = document.getElementById('sociallite-debug-overlay');
+    if (!state.debugOverlay) {
+      if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      return;
+    }
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'sociallite-debug-overlay';
+      overlay.setAttribute('data-sociallite-debug-overlay', 'true');
+      overlay.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:6px 9px;border-radius:7px;background:rgba(0,0,0,.85);color:#fff;font:12px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;pointer-events:none;';
+      (document.body || document.documentElement).appendChild(overlay);
+    }
+    var count = document.querySelectorAll('[data-sociallite-hidden]').length;
+    var label = 'SocialLite debug: ' + count + ' hidden';
+    if (overlay.textContent !== label) overlay.textContent = label;
+  }
+
 `;
 
 export function createInjectionSource(
