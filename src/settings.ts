@@ -20,7 +20,7 @@ export function createDefaultAppSettings(): AppSettings {
     );
   }
 
-  return { platforms, debugOverlay: false };
+  return { platforms, debugOverlay: false, darkMode: true };
 }
 
 export function isEnabled(settings: PlatformSettings, key: string): boolean {
@@ -65,6 +65,9 @@ export function normalizeAppSettings(value: unknown): AppSettings {
 
   if (typeof candidate.debugOverlay === 'boolean') {
     defaults.debugOverlay = candidate.debugOverlay;
+  }
+  if (typeof candidate.darkMode === 'boolean') {
+    defaults.darkMode = candidate.darkMode;
   }
   return defaults;
 }
