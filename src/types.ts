@@ -3,7 +3,6 @@ export const PLATFORM_IDS = [
   'youtube',
   'x',
   'linkedin',
-  'reddit',
 ] as const;
 
 export type PlatformId = (typeof PLATFORM_IDS)[number];

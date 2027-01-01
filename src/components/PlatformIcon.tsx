@@ -44,19 +44,5 @@ export function PlatformIcon({ platformId, size = 64, accent }: PlatformIconProp
           <Path d="M29 27 H36 V31 C39 27 43 26 47 28 C51 30 52 35 52 40 V50 H44 V40 C44 36 42 34 39 34 C36 34 34 37 34 41 V50 H29 Z" fill="#FFFFFF" />
         </Svg>
       );
-    case 'reddit':
-      return (
-        <Svg {...common}>
-          <Circle cx="32" cy="32" r="28" fill={accent} />
-          <Path d="M32 17 L39 10 L46 12" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
-          <Circle cx="47" cy="12" r="3" fill="#FFFFFF" />
-          <Circle cx="32" cy="36" r="16" fill="#FFFFFF" />
-          <Circle cx="25" cy="34" r="3" fill={accent} />
-          <Circle cx="39" cy="34" r="3" fill={accent} />
-          <Path d="M24 42 C28 47 36 47 40 42" fill="none" stroke={accent} strokeWidth="2.5" strokeLinecap="round" />
-          <Circle cx="15" cy="34" r="4" fill="#FFFFFF" />
-          <Circle cx="49" cy="34" r="4" fill="#FFFFFF" />
-        </Svg>
-      );
   }
 }

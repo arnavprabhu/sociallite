@@ -1,6 +1,5 @@
 import { instagram } from './rules/instagram';
 import { linkedin } from './rules/linkedin';
-import { reddit } from './rules/reddit';
 import { x } from './rules/x';
 import { youtube } from './rules/youtube';
 import type { PlatformDefinition, PlatformId } from './types';
@@ -10,7 +9,6 @@ export const PLATFORMS: readonly PlatformDefinition[] = [
   youtube,
   x,
   linkedin,
-  reddit,
 ];
 
 export function getPlatform(id: PlatformId): PlatformDefinition {
