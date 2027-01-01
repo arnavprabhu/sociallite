@@ -1,0 +1,43 @@
+import { isEnabled } from './settings';
+import type { PlatformDefinition, PlatformSettings, RouteRule } from './types';
+
+function parseUrl(value: string, base?: string): URL | null {
+  try {
+    return base ? new URL(value, base) : new URL(value);
+  } catch {
+    return null;
+  }
+}
+
+function normalizedHost(hostname: string): string {
+  return hostname.toLowerCase().replace(/^(www\.|m\.|mobile\.|web\.)/, '');
+}
+
+function normalizePathname(pathname: string): string {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.replace(/\/+$/, '') || '/';
+}
+
+function isPlatformUrl(platform: PlatformDefinition, url: URL): boolean {
+  const expected = normalizedHost(new URL(platform.origin).hostname);
+  return normalizedHost(url.hostname) === expected;
+}
+
+export function isDmThread(url: string): boolean {
+  const parsed = parseUrl(url);
+  return !!parsed && /^\/direct(?:\/|$)/.test(parsed.pathname);
+}
+
+export function isSingleReelUrl(url: string): boolean {
+  const parsed = parseUrl(url);
+  return !!parsed && /^\/reel(?:\/|$)/.test(parsed.pathname);
+}
+
+function routeMatches(rule: RouteRule, pathname: string): boolean {
+  try {
+    return new RegExp(rule.pattern).test(pathname);
+  } catch {
+    return false;
+  }
+}
+
