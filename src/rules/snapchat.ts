@@ -23,8 +23,16 @@ export const snapchat: PlatformDefinition = {
       textPatterns: ['^Spotlight$'],
       container: 'nav li, [role="navigation"] li, [role="tab"], [role="tablist"] [role="tab"]',
     },
+    {
+      id: 'snapchat-discover',
+      setting: 'hideDiscover',
+      selectors: ['a[href*="/discover"]', '[aria-label*="Discover" i]'],
+      textPatterns: ['^Discover$'],
+      container: 'nav li, [role="navigation"] li, [role="tab"], [role="tablist"] [role="tab"]',
+    },
   ],
   routes: [
     { pattern: '^/spotlight(?:/|$)', setting: 'hideSpotlight' },
+    { pattern: '^/discover(?:/|$)', setting: 'hideDiscover' },
   ],
 };
