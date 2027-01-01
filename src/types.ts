@@ -16,6 +16,7 @@ export type PlatformSettings = Record<string, SettingValue>;
 export interface AppSettings {
   platforms: Record<PlatformId, PlatformSettings>;
   debugOverlay: boolean;
+  darkMode: boolean;
 }
 
 export interface SettingDefinition {
@@ -54,6 +55,8 @@ export interface FilterRule {
   container?: string;
   /** Only apply a selector rule when this descendant exists. */
   has?: string;
+  /** Skip a selector rule when this descendant exists (e.g. skip carousels). */
+  notHas?: string;
   scope?: FilterScope;
   mode?: FilterMode;
   accountSelector?: string;
